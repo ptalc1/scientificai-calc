@@ -1,39 +1,44 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Advanced Calculator + AI Research + Camera</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Calculator - Fits Screen</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#0a0a0a;display:flex;justify-content:center}
-.calc{width:100%;max-width:480px;background:#161616;min-height:100vh;display:flex;flex-direction:column;padding:10px}
-#display{color:#fff;font-size:28px;text-align:right;padding:6px;min-height:44px;word-break:break-all}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}
-button{padding:10px 0;font-size:12px;border:none;border-radius:9px;color:#fff;background:#333}
-.num{background:#2b2b2b} .op{background:#ff9500} .sci{background:#3d3d3d;font-size:11px} .chr{background:#222} .func{background:#555;font-size:11px} .eq{background:#ff9500;grid-column:span(2)} .clear{background:#ff3b30}
-.aiSpace{flex:1;background:#0f0f1a;border:2px solid #7b5cff;border-radius:15px;padding:10px;display:flex;flex-direction:column;min-height:420px}
-.aiHeader{font-weight:bold;color:#c4b5ff}
-.aiHeader small{color:#888;font-size:11px}
-#aiChat{flex:1;overflow-y:auto;background:#1a1a1a;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin:8px 0;max-height:300px}
-.msgUser{background:#7b5cff;padding:8px;border-radius:12px;margin:6px 0;text-align:right}
-.msgAI{background:#2a2a2a;padding:8px;border-radius:12px;margin:6px 0;border-left:3px solid #00c6ff}
-.msgAI img{max-width:100%;border-radius:8px;margin-top:6px}
-.quick{display:flex;gap:5px;flex-wrap:wrap}
-.quick button{padding:5px 8px;font-size:10.5px;background:#222;border:1px solid #444}
-.tools{display:flex;gap:6px;margin-top:8px}
-.tools button{flex:1;padding:10px;font-size:12px;font-weight:bold}
-#btnWeb{background:#00aaff} #btnCam{background:#ff00aa} #btnFile{background:#00cc66} #btnResearch{background:#ffcc00;color:#000}
-.inputRow{display:flex;gap:6px;margin-top:8px}
-#aiInput{flex:1;padding:11px;border-radius:12px;border:none;background:#222;color:#fff}
-#aiSend{padding:11px 16px;border:none;border-radius:12px;background:#7b5cff;color:#fff;font-weight:bold}
-#preview{margin-top:8px;text-align:center}
-#preview img{max-width:100%;border-radius:10px}
-#preview video{width:100%;border-radius:10px}
-#status{font-size:11px;color:#ffcc00;margin-top:4px;text-align:center}
+html,body{height:100%;height:100dvh;overflow:hidden;background:#1a1a1a}
+.calc{width:100%;height:100%;height:100dvh;max-width:480px;margin:0 auto;background:#1a1a1a;display:flex;flex-direction:column;padding:6px;gap:5px}
+#display{color:#fff;font-size:26px;text-align:right;padding:2px 6px;min-height:34px;line-height:1.1;word-break:break-all;flex-shrink:0}
+#history{color:#888;font-size:11px;text-align:right;min-height:14px;flex-shrink:0}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;flex-shrink:0}
+button{padding:7px 0;font-size:11px;border:none;border-radius:8px;color:#fff;background:#333;line-height:1}
+button:active{transform:scale(.94)}
+.num{background:#2b2b2b} .op{background:#ff9500} .sci{background:#3d3d3d;font-size:10px} .chr{background:#222} .func{background:#555;font-size:10px} .eq{background:#ff9500;grid-column:span(2)} .clear{background:#ff3b30}
+
+/* AI - BRIGHT + FITS REMAINING SPACE */
+.aiSpace{flex:1;min-height:0;background:#ffffff;border:2px solid #7b5cff;border-radius:14px;padding:8px;display:flex;flex-direction:column;overflow:hidden}
+.aiHeader{font-weight:bold;color:#4a00e0;font-size:13px;flex-shrink:0}
+.aiHeader small{color:#666;font-weight:normal;font-size:10px}
+#aiChat{flex:1;min-height:0;overflow-y:auto;background:#f8f9ff;border:1px solid #ddd;border-radius:10px;padding:8px;font-size:14px;line-height:1.6;margin:6px 0;color:#111}
+.msgUser{background:#7b5cff;color:#fff;padding:7px 9px;border-radius:12px;margin:5px 0;text-align:right;font-size:14px;line-height:1.5}
+.msgAI{background:#fff;color:#111;padding:7px 9px;border-radius:12px;margin:5px 0;border:1px solid #ddd;border-left:4px solid #00aaff;font-size:14px;line-height:1.6}
+.msgAI img{max-width:100%;border-radius:8px}
+.quick{display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0}
+.quick button{padding:5px 8px;font-size:10px;background:#eef0ff;border:1px solid #ccc;color:#333;border-radius:16px}
+.tools{display:flex;gap:5px;margin-top:6px;flex-shrink:0}
+.tools button{flex:1;padding:8px;font-size:11px;font-weight:bold;color:#fff}
+#btnResearch{background:#0088ff} #btnCam{background:#e6008a} #btnFile{background:#00aa55}
+.inputRow{display:flex;gap:5px;margin-top:6px;flex-shrink:0}
+#aiInput{flex:1;padding:9px;border-radius:12px;border:2px solid #ccc;background:#fff;color:#111;font-size:14px;min-width:0}
+#aiSend{padding:9px 14px;border:none;border-radius:12px;background:#7b5cff;color:#fff;font-weight:bold}
+#preview{max-height:80px;overflow:hidden;text-align:center;flex-shrink:0}
+#preview img{max-height:80px;border-radius:8px}
+#preview video{width:100%;max-height:120px;border-radius:8px}
+#status{font-size:11px;color:#d35400;text-align:center;font-weight:bold;flex-shrink:0;min-height:14px}
 </style>
 </head>
 <body>
 <div class="calc">
+<div id="history"></div>
 <div id="display">0</div>
 <div class="grid">
 <button class="sci" onclick="addT('sin(')">sin</button>
@@ -81,33 +86,28 @@ button{padding:10px 0;font-size:12px;border:none;border-radius:9px;color:#fff;ba
 <button class="eq" onclick="calculate()">=</button>
 </div>
 
-<!-- ADVANCED AI -->
 <div class="aiSpace">
-<div class="aiHeader">✨ Advanced Meta AI <small>• Web Research • Camera • Files • Maths + Econ + Econometrics</small></div>
+<div class="aiHeader">✨ Advanced Meta AI <small>• Fits Screen • Bright & Readable • Web • Camera • Files</small></div>
 <div class="quick">
-<button onclick="quick('Research: What is Keynesian multiplier?')">Research: Multiplier</button>
+<button onclick="quick('Research: What is Keynesian multiplier?')">Research</button>
 <button onclick="quick('Regression X 1,2,3,4 Y 2,4,5,8')">Regression</button>
 <button onclick="quick('Find mean variance of 2,4,6,8,10')">Stats</button>
-<button onclick="quick('What is heteroscedasticity?')">Heteroscedasticity</button>
+<button onclick="quick('Elasticity price rises 10% demand falls 20%')">Elasticity</button>
 </div>
 <div id="aiChat">
-<div class="msgAI">👋 I'm now <b>ADVANCED</b>.<br><br>🌐 <b>Web Research:</b> Ask anything, I search Wikipedia live.<br>📷 <b>Camera:</b> Tap Camera, take photo of question.<br>📁 <b>Files:</b> Upload image / PDF / text, I read it.<br><br>Try:<br>• <i>Research: What is Keynesian economics?</i><br>• <i>Research: GDP of Kenya 2024</i><br>• Take photo of your exam question</div>
+<div class="msgAI">👋 Hi! Now I <b>fit your screen</b> + bright & readable.<br>🌐 Web Research • 📷 Camera • 📁 Files<br>Try: <i>Research: What is inflation?</i></div>
 </div>
-
-<!-- TOOLS: WEB + CAMERA + FILE -->
 <div class="tools">
-<button id="btnResearch" onclick="doWebResearch()">🌐 Web Research</button>
+<button id="btnResearch" onclick="doWebResearch()">🌐 Research</button>
 <button id="btnCam" onclick="openCamera()">📷 Camera</button>
-<button id="btnFile" onclick="document.getElementById('fileInput').click()">📁 Upload File</button>
+<button id="btnFile" onclick="document.getElementById('fileInput').click()">📁 File</button>
 </div>
 <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.csv,.doc,.docx" style="display:none" onchange="handleFile(event)">
 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
-
 <div id="preview"></div>
 <div id="status"></div>
-
 <div class="inputRow">
-<input id="aiInput" placeholder="Ask anything... or type 'Research: ...'" onkeydown="if(event.key==='Enter') sendAI()">
+<input id="aiInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter') sendAI()">
 <button id="aiSend" onclick="sendAI()">➤</button>
 </div>
 </div>
@@ -121,147 +121,27 @@ function clearAll(){ expr=""; update(); }
 function backspace(){ expr=expr.slice(0,-1); update(); }
 function factorial(n){ if(n<=1) return 1; let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
 function calculate(){ try{ let code=expr.replace(/(\d+)!/g,'factorial($1)').replace(/%/g,'/100').replace(/Ans/g,Ans); let r=Function('factorial','Math',`return ${code}`)(factorial,Math); Ans=Math.round(r*1e10)/1e10; expr=String(Ans); update(); }catch(e){ display.innerText="Error"; setTimeout(update,1000); } }
-
-// ===== CAMERA + FILE =====
 function openCamera(){
-  // Try live camera first
   let prev=document.getElementById('preview');
   if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
     navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(stream=>{
-      prev.innerHTML='<video id="camVideo" autoplay playsinline></video><br><button onclick="takePhoto()" style="padding:10px 20px;background:#ff00aa;border:none;border-radius:10px;color:#fff;margin-top:6px">📸 TAKE PHOTO</button><button onclick="closeCamera()" style="padding:10px 20px;background:#333;border:none;border-radius:10px;color:#fff;margin-left:6px">Close</button>';
-      document.getElementById('camVideo').srcObject=stream;
-      window._stream=stream;
-      document.getElementById('status').innerText='Camera ON - point at question and Take Photo';
-    }).catch(err=>{
-      // Fallback to file camera
-      document.getElementById('cameraInput').click();
-    });
-  } else { document.getElementById('cameraInput').click(); }
+      prev.innerHTML='<video id="camVideo" autoplay playsinline></video><br><button onclick="takePhoto()" style="padding:8px 16px;background:#e6008a;border:none;border-radius:8px;color:#fff">📸 TAKE</button><button onclick="closeCamera()" style="padding:8px 16px;background:#333;border:none;border-radius:8px;color:#fff;margin-left:6px">Close</button>';
+      document.getElementById('camVideo').srcObject=stream; window._stream=stream;
+    }).catch(()=>document.getElementById('cameraInput').click());
+  } else document.getElementById('cameraInput').click();
 }
 function closeCamera(){ if(window._stream) window._stream.getTracks().forEach(t=>t.stop()); document.getElementById('preview').innerHTML=''; }
-function takePhoto(){
-  let video=document.getElementById('camVideo');
-  let canvas=document.createElement('canvas'); canvas.width=video.videoWidth; canvas.height=video.videoHeight;
-  canvas.getContext('2d').drawImage(video,0,0);
-  let dataUrl=canvas.toDataURL('image/jpeg');
-  closeCamera();
-  document.getElementById('preview').innerHTML=`<img src="${dataUrl}"><br><small>Photo captured - AI is reading it...</small>`;
-  addMsg(`<b>📷 Photo uploaded</b><br><img src="${dataUrl}"><br>I can see your photo. Type what the question says, e.g. "Solve the question in photo" and I will solve it. If it is a quadratic, type the equation.`,false);
-  document.getElementById('status').innerText='Photo saved. Now type the question in chat.';
-}
-function handleFile(e){
-  let file=e.target.files[0]; if(!file) return;
-  let status=document.getElementById('status');
-  status.innerText='Reading file: '+file.name+' ('+Math.round(file.size/1024)+' KB)';
-  if(file.type.startsWith('image/')){
-    let reader=new FileReader();
-    reader.onload=ev=>{
-      document.getElementById('preview').innerHTML=`<img src="${ev.target.result}"><br><small>${file.name}</small>`;
-      addMsg(`<b>📁 Image uploaded: ${file.name}</b><br><img src="${ev.target.result}"><br><br>I can see the image. Now type the question from the image, e.g. "Solve x^2 + 5x + 6 = 0" or "What is this graph?" and I will solve it step by step.`,false);
-    };
-    reader.readAsDataURL(file);
-  } else if(file.type.includes('text') || file.name.endsWith('.txt') || file.name.endsWith('.csv')){
-    let reader=new FileReader();
-    reader.onload=ev=>{
-      let text=ev.target.result.slice(0,2000);
-      addMsg(`<b>📁 File uploaded: ${file.name}</b><br><pre style="white-space:pre-wrap;background:#000;padding:8px;border-radius:8px">${text}</pre><br>I read your file. Ask me: "Summarize this" or "Solve the questions in this file"`,false);
-      // Auto try to solve if it contains numbers
-      if(text.includes('mean')||text.includes('regression')) addMsg(aiBrain(text),false);
-    };
-    reader.readAsText(file);
-  } else if(file.type.includes('pdf')){
-    addMsg(`<b>📁 PDF uploaded: ${file.name}</b><br>PDF detected. In this version, I show the file name. Copy-paste the question text from PDF into chat and I will solve it with full steps + web research if needed. For full PDF text extraction, open in Google Drive and copy text.`,false);
-  } else {
-    addMsg(`<b>📁 File uploaded: ${file.name}</b><br>File received (${file.type}). Type the question from the file and I will solve it.`,false);
-  }
-}
-
-// ===== ADVANCED AI + WEB RESEARCH =====
+function takePhoto(){ let v=document.getElementById('camVideo'); let c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); let url=c.toDataURL('image/jpeg'); closeCamera(); document.getElementById('preview').innerHTML=`<img src="${url}">`; addMsg(`<b>📷 Photo</b><br><img src="${url}"><br>Type the question from photo.`,false); }
+function handleFile(e){ let f=e.target.files[0]; if(!f) return; if(f.type.startsWith('image/')){ let r=new FileReader(); r.onload=ev=>{ document.getElementById('preview').innerHTML=`<img src="${ev.target.result}">`; addMsg(`<b>📁 ${f.name}</b><br><img src="${ev.target.result}"><br>Type the question.`,false); }; r.readAsDataURL(f); } else if(f.type.includes('text')||f.name.endsWith('.txt')||f.name.endsWith('.csv')){ let r=new FileReader(); r.onload=ev=>{ addMsg(`<b>📁 ${f.name}</b><br><div style="background:#f0f0f0;padding:8px;border-radius:8px;white-space:pre-wrap">${ev.target.result.slice(0,2000)}</div>`,false); }; r.readAsText(f); } else addMsg(`<b>📁 ${f.name}</b><br>Copy text from PDF into chat.`,false); }
 function quick(q){ document.getElementById('aiInput').value=q; sendAI(); }
 function addMsg(t,u){ let c=document.getElementById('aiChat'); let d=document.createElement('div'); d.className=u?'msgUser':'msgAI'; d.innerHTML=t; c.appendChild(d); c.scrollTop=c.scrollHeight; }
-function sendAI(){
-  let inp=document.getElementById('aiInput'); let q=inp.value.trim(); if(!q) return;
-  addMsg(q,true); inp.value="";
-  document.getElementById('status').innerText='AI thinking...';
-  setTimeout(async ()=>{
-    let ans=aiBrain(q);
-    if(ans.startsWith('__WEB__')){
-      let topic=ans.replace('__WEB__','');
-      addMsg(`🔍 <b>Researching on web:</b> ${topic}...`,false);
-      let web=await webResearch(topic);
-      addMsg(web,false);
-    } else {
-      addMsg(ans,false);
-      // If question looks like theory, also offer web research
-      if(q.toLowerCase().includes('what is')||q.toLowerCase().includes('explain')||q.toLowerCase().includes('research')){
-        addMsg(`<small>Want deeper research? Tap <b>🌐 Web Research</b> above and I will fetch live Wikipedia info.</small>`,false);
-      }
-    }
-    document.getElementById('status').innerText='';
-  },400);
-}
-function doWebResearch(){
-  let q=document.getElementById('aiInput').value || prompt('What do you want to research? e.g. Keynesian multiplier, GDP of Kenya');
-  if(!q) return;
-  addMsg('Research: '+q,true);
-  addMsg(`🔍 Searching web for: <b>${q}</b>...`,false);
-  webResearch(q).then(r=>addMsg(r,false));
-}
-async function webResearch(topic){
-  let clean=topic.replace(/research:|what is|explain/gi,'').trim();
-  try{
-    // 1. Wikipedia Summary API - free, no key
-    let res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`);
-    if(res.ok){
-      let data=await res.json();
-      if(data.extract){
-        return `<b>🌐 Web Research Result: ${data.title}</b><br><br>${data.extract}<br><br><b>Source:</b> Wikipedia<br><a href="${data.content_urls?.desktop?.page}" target="_blank" style="color:#00c6ff">Read full article →</a><br><br><b>AI Summary:</b> This is the current academic definition. For exam, remember the definition + 2 examples + formula if any.`;
-      }
-    }
-    // 2. Fallback DuckDuckGo
-    let res2=await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(clean)}&format=json&no_html=1`);
-    let d2=await res2.json();
-    if(d2.AbstractText) return `<b>🌐 Web Result:</b><br>${d2.AbstractText}<br><br>Source: ${d2.AbstractSource}`;
-    return `<b>Web Research:</b> I searched for "${clean}". Check Wikipedia directly: https://en.wikipedia.org/wiki/${encodeURIComponent(clean)}<br><br>Tip: Connect to internet and try again, or ask me the maths part and I will solve it offline.`;
-  }catch(e){
-    return `<b>🌐 Web Research (Offline Mode):</b><br>You are offline or Wikipedia blocked. Connect to internet and tap Web Research again.<br><br>Meanwhile, here is what I know offline: ${aiBrainOffline(clean)}`;
-  }
-}
-function aiBrainOffline(topic){
-  if(topic.toLowerCase().includes('multiplier')) return `Multiplier = 1/(1-MPC). If MPC=0.8, Multiplier=5. Means govt spending multiplies in economy.`;
-  return `Search for "${topic}" on Wikipedia when online for full definition.`;
-}
-function aiBrain(q){
-  let l=q.toLowerCase().replace(/\s/g,''); let o=q.toLowerCase();
-  // Web trigger
-  if(o.includes('research:')||o.startsWith('research')||o.includes('gdp of')||o.includes('what is keynes')||o.includes('what is monetary')||o.includes('what is fiscal')){
-    return '__WEB__'+q;
-  }
-  // Stats
-  if(o.includes('mean')||o.includes('variance')||o.includes('std')){
-    let part=q.split(/of|:/i)[1]||q; let nums=(part.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
-    if(nums.length>=2){ let n=nums.length, sum=nums.reduce((a,b)=>a+b,0), mean=sum/n; let vari=nums.reduce((s,v)=>s+(v-mean)**2,0)/n; return `<b>Stats [${nums}]</b><br>Mean = <b>${mean.toFixed(2)}</b><br>Variance = <b>${vari.toFixed(2)}</b><br>Std Dev = <b>${Math.sqrt(vari).toFixed(2)}</b>`; }
-  }
-  if(o.includes('regression')||o.includes('ols')){
-    let xs=[1,2,3,4], ys=[2,4,5,8];
-    // Try parse
-    let m=q.match(/x\s*([\d,\s]+)\s*y\s*([\d,\s]+)/i);
-    if(m){ xs=m[1].split(',').map(Number); ys=m[2].split(',').map(Number); }
-    let n=xs.length, mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
-    let num=0, den=0; for(let i=0;i<n;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; }
-    let b=num/den, a=my-b*mx;
-    return `<b>OLS Regression: Y = ${a.toFixed(2)} + ${b.toFixed(2)}X</b><br>b = ${num.toFixed(2)}/${den.toFixed(2)} = ${b.toFixed(3)}<br>a = ${my.toFixed(2)} - ${b.toFixed(3)}×${mx.toFixed(2)} = ${a.toFixed(3)}<br>Interpretation: 1 unit ↑ X → Y ↑ ${b.toFixed(2)}`;
-  }
-  if(o.includes('elasticity')){ let nums=q.match(/\d+/g); if(nums&&nums.length>=2) return `<b>PED = ${nums[1]}/${nums[0]} = ${(nums[1]/nums[0]).toFixed(2)}</b>`; return `<b>PED = %ΔQ / %ΔP</b>`; }
-  if(o.includes('heteroscedasticity')) return `<b>Heteroscedasticity:</b> Variance of errors not constant.<br>Detect: Breusch-Pagan, White test.<br>Fix: Robust SE, Log transform.<br><br>Tap <b>Web Research</b> for full academic paper summary.`;
-  if(o.includes('multiplier')) return `<b>Multiplier = 1/(1-MPC)</b><br>Example MPC=0.8 → Multiplier=5<br>Tap Web Research for Keynesian theory.`;
-  if(o.includes('gdp')) return `<b>GDP = C+I+G+(X-M)</b><br>Tap Web Research for "GDP of Kenya 2024" for live numbers.`;
-  if(l.includes('x^2')&&l.includes('=0')){ let m=l.match(/(-?\d*)x\^2([+-]\d*)x([+-]\d+)=0/); if(m){ let a=m[1]===''||m[1]==='-'?(m[1]==='-'?-1:1):parseInt(m[1]); let b=parseInt(m[2]); let c=parseInt(m[3]); let D=b*b-4*a*c; let sq=Math.sqrt(D); return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D}, x1=${((-b+sq)/(2*a)).toFixed(2)}, x2=${((-b-sq)/(2*a)).toFixed(2)}`; } }
-  if(o.includes('what is')||o.includes('explain')||o.includes('define')) return '__WEB__'+q;
-  let mm=q.match(/[\d\+\-\*\/\.\(\)\^\s]+/); if(mm&&mm[0].trim().length>2){ try{ let r=Function(`return ${mm[0].replace(/\^/g,'**')}`)(); if(!isNaN(r)) return `= <b>${r}</b>`; }catch(e){} }
-  return `I can solve that! For theory questions, type <b>Research: [topic]</b> and I will search the web live. For maths, type the equation. For files, use 📁 Upload or 📷 Camera.`;
-}
+function sendAI(){ let inp=document.getElementById('aiInput'); let q=inp.value.trim(); if(!q) return; addMsg(q,true); inp.value=""; setTimeout(async ()=>{ let ans=aiBrain(q); if(ans.startsWith('__WEB__')){ addMsg(`🔍 Researching...`,false); addMsg(await webResearch(ans.replace('__WEB__','')),false); } else addMsg(ans,false); },300); }
+function doWebResearch(){ let q=document.getElementById('aiInput').value || prompt('What to research?'); if(!q) return; addMsg('Research: '+q,true); webResearch(q).then(r=>addMsg(r,false)); }
+async function webResearch(topic){ let clean=topic.replace(/research:|what is|explain/gi,'').trim(); try{ let res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`); if(res.ok){ let d=await res.json(); if(d.extract) return `<b>🌐 ${d.title}</b><br><br>${d.extract}<br><br><a href="${d.content_urls?.desktop?.page}" target="_blank" style="color:#0066ff">Read full →</a>`; } return `Check: https://en.wikipedia.org/wiki/${encodeURIComponent(clean)}`; }catch(e){ return `Offline - connect to internet for web research. I can still solve maths offline.`; } }
+function aiBrain(q){ let l=q.toLowerCase().replace(/\s/g,''); let o=q.toLowerCase(); if(o.includes('research')||o.includes('what is')||o.includes('explain')||o.includes('define')) return '__WEB__'+q; if(o.includes('mean')||o.includes('variance')){ let part=q.split(/of|:/i)[1]||q; let nums=(part.match(/-?\d+(\.\d+)?/g)||[]).map(Number); if(nums.length>=2){ let mean=nums.reduce((a,b)=>a+b,0)/nums.length; let vari=nums.reduce((s,v)=>s+(v-mean)**2,0)/nums.length; return `<b>Stats [${nums}]</b><br>Mean=<b>${mean.toFixed(2)}</b> Variance=<b>${vari.toFixed(2)}</b> SD=<b>${Math.sqrt(vari).toFixed(2)}</b>`; } } if(o.includes('regression')){ let xs=[1,2,3,4], ys=[2,4,5,8]; let m=q.match(/x\s*([\d,\s]+)\s*y\s*([\d,\s]+)/i); if(m){ xs=m[1].split(',').map(Number); ys=m[2].split(',').map(Number); } let n=xs.length, mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n; let num=0, den=0; for(let i=0;i<n;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; } let b=num/den, a=my-b*mx; return `<b>OLS: Y = ${a.toFixed(2)} + ${b.toFixed(2)}X</b>`; } if(o.includes('elasticity')){ let nums=q.match(/\d+/g); if(nums&&nums.length>=2) return `<b>PED = ${nums[1]}/${nums[0]} = ${(nums[1]/nums[0]).toFixed(2)}</b>`; } if(l.includes('x^2')&&l.includes('=0')){ let m=l.match(/(-?\d*)x\^2([+-]\d*)x([+-]\d+)=0/); if(m){ let a=m[1]===''||m[1]==='-'?(m[1]==='-'?-1:1):parseInt(m[1]); let b=parseInt(m[2]); let c=parseInt(m[3]); let D=b*b-4*a*c; let sq=Math.sqrt(D); return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D}, x1=${((-b+sq)/(2*a)).toFixed(2)}, x2=${((-b-sq)/(2*a)).toFixed(2)}`; } } return `Try: <b>Research: [topic]</b> or type equation.`; }
 update();
+// Auto-fit: if keyboard opens, shrink AI chat
+window.addEventListener('resize',()=>{ document.getElementById('aiChat').scrollTop=document.getElementById('aiChat').scrollHeight; });
 </script>
 </body>
-  </html>
+</html>
