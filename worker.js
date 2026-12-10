@@ -759,13 +759,17 @@ export default {
 
       return json({ error: "Endpoint not found." }, 404, allowedOrigin);
 
-    } catch (error) {
-      console.error("ECONOMICS SOLVER ERROR:", error);
+   } catch (error) {
+  console.error(
+    "ECONOMICS SOLVER ERROR:",
+    error?.name || "UnknownError",
+    error?.message || String(error),
+    error?.stack || "No stack trace"
+  );
 
-      return json({
-        error: "Unable to process your request.",
-        details: error?.message || String(error) || "Unknown error"
-      }, 500, allowedOrigin);
-    }
-  }
-};
+  return json({
+    error: "Unable to process your request.",
+    details: error?.message || String(error) || "Unknown error",
+    errorType: error?.name || "UnknownError"
+  }, 500, allowedOrigin);
+}
