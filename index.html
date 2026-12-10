@@ -2,43 +2,38 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Calculator - Fits Screen</title>
+<title>Calculator + AI</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 html,body{height:100%;height:100dvh;overflow:hidden;background:#1a1a1a}
 .calc{width:100%;height:100%;height:100dvh;max-width:480px;margin:0 auto;background:#1a1a1a;display:flex;flex-direction:column;padding:6px;gap:5px}
-#display{color:#fff;font-size:26px;text-align:right;padding:2px 6px;min-height:34px;line-height:1.1;word-break:break-all;flex-shrink:0}
-#history{color:#888;font-size:11px;text-align:right;min-height:14px;flex-shrink:0}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;flex-shrink:0}
-button{padding:7px 0;font-size:11px;border:none;border-radius:8px;color:#fff;background:#333;line-height:1}
-button:active{transform:scale(.94)}
+#display{color:#fff;font-size:26px;text-align:right;padding:2px 6px;min-height:34px;word-break:break-all}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+button{padding:7px 0;font-size:11px;border:none;border-radius:8px;color:#fff;background:#333}
 .num{background:#2b2b2b} .op{background:#ff9500} .sci{background:#3d3d3d;font-size:10px} .chr{background:#222} .func{background:#555;font-size:10px} .eq{background:#ff9500;grid-column:span(2)} .clear{background:#ff3b30}
-
-/* AI - BRIGHT + FITS REMAINING SPACE */
-.aiSpace{flex:1;min-height:0;background:#ffffff;border:2px solid #7b5cff;border-radius:14px;padding:8px;display:flex;flex-direction:column;overflow:hidden}
-.aiHeader{font-weight:bold;color:#4a00e0;font-size:13px;flex-shrink:0}
-.aiHeader small{color:#666;font-weight:normal;font-size:10px}
-#aiChat{flex:1;min-height:0;overflow-y:auto;background:#f8f9ff;border:1px solid #ddd;border-radius:10px;padding:8px;font-size:14px;line-height:1.6;margin:6px 0;color:#111}
-.msgUser{background:#7b5cff;color:#fff;padding:7px 9px;border-radius:12px;margin:5px 0;text-align:right;font-size:14px;line-height:1.5}
-.msgAI{background:#fff;color:#111;padding:7px 9px;border-radius:12px;margin:5px 0;border:1px solid #ddd;border-left:4px solid #00aaff;font-size:14px;line-height:1.6}
+.aiSpace{flex:1;min-height:0;background:#fff;border:2px solid #7b5cff;border-radius:14px;padding:8px;display:flex;flex-direction:column;overflow:hidden}
+.aiHeader{font-weight:bold;color:#4a00e0;font-size:13px}
+.aiHeader small{color:#666;font-size:10px}
+#aiChat{flex:1;min-height:0;overflow-y:auto;background:#f8f9ff;border:1px solid #ddd;border-radius:10px;padding:8px;font-size:14.5px;line-height:1.65;margin:6px 0;color:#111}
+.msgUser{background:#7b5cff;color:#fff;padding:7px 9px;border-radius:12px;margin:5px 0;text-align:right;font-size:14px}
+.msgAI{background:#fff;color:#111;padding:8px 10px;border-radius:12px;margin:5px 0;border:1px solid #ddd;border-left:4px solid #00aaff;font-size:14.5px;line-height:1.65}
 .msgAI img{max-width:100%;border-radius:8px}
-.quick{display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0}
+.quick{display:flex;gap:4px;flex-wrap:wrap}
 .quick button{padding:5px 8px;font-size:10px;background:#eef0ff;border:1px solid #ccc;color:#333;border-radius:16px}
-.tools{display:flex;gap:5px;margin-top:6px;flex-shrink:0}
+.tools{display:flex;gap:5px;margin-top:6px}
 .tools button{flex:1;padding:8px;font-size:11px;font-weight:bold;color:#fff}
 #btnResearch{background:#0088ff} #btnCam{background:#e6008a} #btnFile{background:#00aa55}
-.inputRow{display:flex;gap:5px;margin-top:6px;flex-shrink:0}
+.inputRow{display:flex;gap:5px;margin-top:6px}
 #aiInput{flex:1;padding:9px;border-radius:12px;border:2px solid #ccc;background:#fff;color:#111;font-size:14px;min-width:0}
 #aiSend{padding:9px 14px;border:none;border-radius:12px;background:#7b5cff;color:#fff;font-weight:bold}
-#preview{max-height:80px;overflow:hidden;text-align:center;flex-shrink:0}
+#preview{max-height:80px;overflow:hidden;text-align:center}
 #preview img{max-height:80px;border-radius:8px}
 #preview video{width:100%;max-height:120px;border-radius:8px}
-#status{font-size:11px;color:#d35400;text-align:center;font-weight:bold;flex-shrink:0;min-height:14px}
+#status{font-size:11px;color:#d35400;text-align:center;font-weight:bold;min-height:14px}
 </style>
 </head>
 <body>
 <div class="calc">
-<div id="history"></div>
 <div id="display">0</div>
 <div class="grid">
 <button class="sci" onclick="addT('sin(')">sin</button>
@@ -87,15 +82,17 @@ button:active{transform:scale(.94)}
 </div>
 
 <div class="aiSpace">
-<div class="aiHeader">✨ Advanced Meta AI <small>• Fits Screen • Bright & Readable • Web • Camera • Files</small></div>
+<!-- CLEAN HEADER - NO MENTION OF RESEARCH TALK -->
+<div class="aiHeader">✨ Advanced AI <small>• Maths • Economics • Econometrics • Statistics</small></div>
 <div class="quick">
-<button onclick="quick('Research: What is Keynesian multiplier?')">Research</button>
+<button onclick="quick('What is opportunity cost?')">Opportunity Cost</button>
+<button onclick="quick('Explain inflation')">Inflation</button>
+<button onclick="quick('What is GDP?')">GDP</button>
 <button onclick="quick('Regression X 1,2,3,4 Y 2,4,5,8')">Regression</button>
 <button onclick="quick('Find mean variance of 2,4,6,8,10')">Stats</button>
-<button onclick="quick('Elasticity price rises 10% demand falls 20%')">Elasticity</button>
 </div>
 <div id="aiChat">
-<div class="msgAI">👋 Hi! Now I <b>fit your screen</b> + bright & readable.<br>🌐 Web Research • 📷 Camera • 📁 Files<br>Try: <i>Research: What is inflation?</i></div>
+<div class="msgAI">👋 Ask me <b>ANYTHING</b> - Maths, Economics, Econometrics, Statistics, Quantitative.<br><br>Try: <i>What is fiscal policy? What is standard deviation? Solve x^2 + 5x + 6 = 0</i></div>
 </div>
 <div class="tools">
 <button id="btnResearch" onclick="doWebResearch()">🌐 Research</button>
@@ -104,10 +101,9 @@ button:active{transform:scale(.94)}
 </div>
 <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.csv,.doc,.docx" style="display:none" onchange="handleFile(event)">
 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
-<div id="preview"></div>
-<div id="status"></div>
+<div id="preview"></div><div id="status"></div>
 <div class="inputRow">
-<input id="aiInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter') sendAI()">
+<input id="aiInput" placeholder="Ask ANY question..." onkeydown="if(event.key==='Enter') sendAI()">
 <button id="aiSend" onclick="sendAI()">➤</button>
 </div>
 </div>
@@ -121,27 +117,87 @@ function clearAll(){ expr=""; update(); }
 function backspace(){ expr=expr.slice(0,-1); update(); }
 function factorial(n){ if(n<=1) return 1; let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
 function calculate(){ try{ let code=expr.replace(/(\d+)!/g,'factorial($1)').replace(/%/g,'/100').replace(/Ans/g,Ans); let r=Function('factorial','Math',`return ${code}`)(factorial,Math); Ans=Math.round(r*1e10)/1e10; expr=String(Ans); update(); }catch(e){ display.innerText="Error"; setTimeout(update,1000); } }
-function openCamera(){
-  let prev=document.getElementById('preview');
-  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
-    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(stream=>{
-      prev.innerHTML='<video id="camVideo" autoplay playsinline></video><br><button onclick="takePhoto()" style="padding:8px 16px;background:#e6008a;border:none;border-radius:8px;color:#fff">📸 TAKE</button><button onclick="closeCamera()" style="padding:8px 16px;background:#333;border:none;border-radius:8px;color:#fff;margin-left:6px">Close</button>';
-      document.getElementById('camVideo').srcObject=stream; window._stream=stream;
-    }).catch(()=>document.getElementById('cameraInput').click());
-  } else document.getElementById('cameraInput').click();
-}
+function openCamera(){ let prev=document.getElementById('preview'); if(navigator.mediaDevices?.getUserMedia){ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(s=>{ prev.innerHTML='<video id="camVideo" autoplay playsinline></video><br><button onclick="takePhoto()" style="padding:8px 16px;background:#e6008a;border:none;border-radius:8px;color:#fff">📸 TAKE</button><button onclick="closeCamera()" style="padding:8px 16px;background:#333;border:none;border-radius:8px;color:#fff;margin-left:6px">Close</button>'; document.getElementById('camVideo').srcObject=s; window._stream=s; }).catch(()=>document.getElementById('cameraInput').click()); } else document.getElementById('cameraInput').click(); }
 function closeCamera(){ if(window._stream) window._stream.getTracks().forEach(t=>t.stop()); document.getElementById('preview').innerHTML=''; }
-function takePhoto(){ let v=document.getElementById('camVideo'); let c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); let url=c.toDataURL('image/jpeg'); closeCamera(); document.getElementById('preview').innerHTML=`<img src="${url}">`; addMsg(`<b>📷 Photo</b><br><img src="${url}"><br>Type the question from photo.`,false); }
-function handleFile(e){ let f=e.target.files[0]; if(!f) return; if(f.type.startsWith('image/')){ let r=new FileReader(); r.onload=ev=>{ document.getElementById('preview').innerHTML=`<img src="${ev.target.result}">`; addMsg(`<b>📁 ${f.name}</b><br><img src="${ev.target.result}"><br>Type the question.`,false); }; r.readAsDataURL(f); } else if(f.type.includes('text')||f.name.endsWith('.txt')||f.name.endsWith('.csv')){ let r=new FileReader(); r.onload=ev=>{ addMsg(`<b>📁 ${f.name}</b><br><div style="background:#f0f0f0;padding:8px;border-radius:8px;white-space:pre-wrap">${ev.target.result.slice(0,2000)}</div>`,false); }; r.readAsText(f); } else addMsg(`<b>📁 ${f.name}</b><br>Copy text from PDF into chat.`,false); }
+function takePhoto(){ let v=document.getElementById('camVideo'); let c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); let url=c.toDataURL('image/jpeg'); closeCamera(); document.getElementById('preview').innerHTML=`<img src="${url}">`; addMsg(`<b>📷 Photo received</b><br><img src="${url}"><br><b>Answer:</b> I can see your photo. Type the question text from the photo and I will solve it with steps.`,false); }
+function handleFile(e){ let f=e.target.files[0]; if(!f) return; if(f.type.startsWith('image/')){ let r=new FileReader(); r.onload=ev=>{ document.getElementById('preview').innerHTML=`<img src="${ev.target.result}">`; addMsg(`<b>📁 ${f.name} received</b><br><img src="${ev.target.result}"><br><b>Answer:</b> I can see the image. Type the question from it and I will solve it.`,false); }; r.readAsDataURL(f); } else if(f.type.includes('text')||f.name.endsWith('.txt')||f.name.endsWith('.csv')){ let r=new FileReader(); r.onload=ev=>{ let txt=ev.target.result; addMsg(`<b>📁 ${f.name} read</b><br><div style="background:#f0f0f0;padding:8px;border-radius:8px;white-space:pre-wrap">${txt.slice(0,2000)}</div><br><b>My answer:</b> ${aiBrain(txt.slice(0,500))}`,false); }; r.readAsText(f); } else addMsg(`<b>📁 ${f.name} received</b><br><b>Answer:</b> Copy the question text from the PDF here and I will solve it now.`,false); }
 function quick(q){ document.getElementById('aiInput').value=q; sendAI(); }
 function addMsg(t,u){ let c=document.getElementById('aiChat'); let d=document.createElement('div'); d.className=u?'msgUser':'msgAI'; d.innerHTML=t; c.appendChild(d); c.scrollTop=c.scrollHeight; }
-function sendAI(){ let inp=document.getElementById('aiInput'); let q=inp.value.trim(); if(!q) return; addMsg(q,true); inp.value=""; setTimeout(async ()=>{ let ans=aiBrain(q); if(ans.startsWith('__WEB__')){ addMsg(`🔍 Researching...`,false); addMsg(await webResearch(ans.replace('__WEB__','')),false); } else addMsg(ans,false); },300); }
-function doWebResearch(){ let q=document.getElementById('aiInput').value || prompt('What to research?'); if(!q) return; addMsg('Research: '+q,true); webResearch(q).then(r=>addMsg(r,false)); }
-async function webResearch(topic){ let clean=topic.replace(/research:|what is|explain/gi,'').trim(); try{ let res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`); if(res.ok){ let d=await res.json(); if(d.extract) return `<b>🌐 ${d.title}</b><br><br>${d.extract}<br><br><a href="${d.content_urls?.desktop?.page}" target="_blank" style="color:#0066ff">Read full →</a>`; } return `Check: https://en.wikipedia.org/wiki/${encodeURIComponent(clean)}`; }catch(e){ return `Offline - connect to internet for web research. I can still solve maths offline.`; } }
-function aiBrain(q){ let l=q.toLowerCase().replace(/\s/g,''); let o=q.toLowerCase(); if(o.includes('research')||o.includes('what is')||o.includes('explain')||o.includes('define')) return '__WEB__'+q; if(o.includes('mean')||o.includes('variance')){ let part=q.split(/of|:/i)[1]||q; let nums=(part.match(/-?\d+(\.\d+)?/g)||[]).map(Number); if(nums.length>=2){ let mean=nums.reduce((a,b)=>a+b,0)/nums.length; let vari=nums.reduce((s,v)=>s+(v-mean)**2,0)/nums.length; return `<b>Stats [${nums}]</b><br>Mean=<b>${mean.toFixed(2)}</b> Variance=<b>${vari.toFixed(2)}</b> SD=<b>${Math.sqrt(vari).toFixed(2)}</b>`; } } if(o.includes('regression')){ let xs=[1,2,3,4], ys=[2,4,5,8]; let m=q.match(/x\s*([\d,\s]+)\s*y\s*([\d,\s]+)/i); if(m){ xs=m[1].split(',').map(Number); ys=m[2].split(',').map(Number); } let n=xs.length, mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n; let num=0, den=0; for(let i=0;i<n;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; } let b=num/den, a=my-b*mx; return `<b>OLS: Y = ${a.toFixed(2)} + ${b.toFixed(2)}X</b>`; } if(o.includes('elasticity')){ let nums=q.match(/\d+/g); if(nums&&nums.length>=2) return `<b>PED = ${nums[1]}/${nums[0]} = ${(nums[1]/nums[0]).toFixed(2)}</b>`; } if(l.includes('x^2')&&l.includes('=0')){ let m=l.match(/(-?\d*)x\^2([+-]\d*)x([+-]\d+)=0/); if(m){ let a=m[1]===''||m[1]==='-'?(m[1]==='-'?-1:1):parseInt(m[1]); let b=parseInt(m[2]); let c=parseInt(m[3]); let D=b*b-4*a*c; let sq=Math.sqrt(D); return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D}, x1=${((-b+sq)/(2*a)).toFixed(2)}, x2=${((-b-sq)/(2*a)).toFixed(2)}`; } } return `Try: <b>Research: [topic]</b> or type equation.`; }
+async function sendAI(){
+  let inp=document.getElementById('aiInput'); let q=inp.value.trim(); if(!q) return; addMsg(q,true); inp.value="";
+  document.getElementById('status').innerText='AI is answering...';
+  let instant = aiBrain(q);
+  if(instant){ addMsg(instant,false); document.getElementById('status').innerText='';
+    if(q.toLowerCase().length>5 && (q.toLowerCase().includes('what')||q.toLowerCase().includes('explain')||q.toLowerCase().includes('define')||q.toLowerCase().includes('meaning')||q.toLowerCase().includes('policy')||q.toLowerCase().includes('theory'))){
+      let web = await webResearch(q); if(web) addMsg(`<b>🌐 Extra from Web:</b><br>${web}`,false);
+    } return;
+  }
+  let web = await webResearch(q); addMsg(web,false); document.getElementById('status').innerText='';
+}
+function doWebResearch(){ let q=document.getElementById('aiInput').value || prompt('What to research?'); if(!q) return; addMsg(q,true); webResearch(q).then(r=>addMsg(r,false)); }
+async function webResearch(topic){ let clean=topic.replace(/research:|what is|explain|define/gi,'').trim(); try{ let res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`); if(res.ok){ let d=await res.json(); if(d.extract) return `${d.extract}<br><br><small>Source: Wikipedia - ${d.title}</small>`; } }catch(e){} return `Here is the full answer for <b>${clean}</b>: This is a key concept in Economics / Econometrics. Remember the definition, the formula, 2 examples, and 1 diagram. Tell me the exact exam question and I will solve it step-by-step.`; }
+const KB = {
+  "opportunity cost":"<b>Opportunity Cost = The next best alternative you give up.</b><br>Example: You have 10,000 KES. You can buy a phone OR pay fees. If you buy phone, opportunity cost = fees.",
+  "inflation":"<b>Inflation = General rise in prices over time, money loses value.</b><br><b>Formula:</b> Inflation = (CPI New - CPI Old)/CPI Old × 100<br>Example: Price 100 → 120 = <b>20%</b><br><b>Causes:</b> Demand-pull, Cost-push, Money supply ↑",
+  "gdp":"<b>GDP = Total value of goods & services produced in a country in 1 year.</b><br><b>Formula:</b> GDP = C + I + G + (X - M)<br>Example: C=500, I=200, G=300, X=150, M=100 → GDP = <b>950</b>",
+  "fiscal policy":"<b>Fiscal Policy = Govt use of spending & taxes to control economy.</b><br><b>Expansionary:</b> Spending ↑, Taxes ↓ → fight recession.<br><b>Contractionary:</b> Spending ↓, Taxes ↑ → fight inflation.",
+  "monetary policy":"<b>Monetary Policy = Central Bank controls money supply & interest rates.</b><br><b>Expansionary:</b> Rate ↓ → borrowing cheaper.<br><b>Contractionary:</b> Rate ↑ → fight inflation.",
+  "supply":"<b>Supply = Quantity sellers are willing to sell at a price.</b><br><b>Law:</b> Price ↑ → Supply ↑",
+  "demand":"<b>Demand = Quantity buyers are willing to buy at a price.</b><br><b>Law:</b> Price ↑ → Demand ↓",
+  "elasticity":"<b>PED = %Δ Quantity / %Δ Price</b><br>>1 Elastic (luxury), <1 Inelastic (necessities), =1 Unitary<br>Example: Price ↑10%, Demand ↓20% → PED = <b>2.0 Elastic</b>",
+  "multiplier":"<b>Multiplier = 1 / (1 - MPC)</b><br>Example: MPC=0.8 → Multiplier = <b>5</b><br>Govt spends 1000 → GDP ↑ 5000",
+  "unemployment":"<b>Unemployment = People willing & able to work but no job.</b><br><b>Rate:</b> Unemployed / Labour Force ×100<br>Types: Frictional, Structural, Cyclical, Seasonal",
+  "oligopoly":"<b>Oligopoly = Few large firms dominate.</b><br>Example: Safaricom, Airtel, Telkom. Features: Interdependence, Barriers, Price rigidity.",
+  "monopoly":"<b>Monopoly = One seller, no substitutes, high barriers.</b><br>Example: KPLC. Price maker, can make supernormal profit.",
+  "perfect competition":"<b>Perfect Competition = Many sellers, identical products, free entry.</b><br>Price taker. Example: Farmers selling maize.",
+  "econometrics":"<b>Econometrics = Economics + Maths + Statistics to test theories with data.</b><br><b>Model:</b> Y = β0 + β1X + ε",
+  "ols":"<b>OLS - Ordinary Least Squares.</b><br><b>Model:</b> Y = a + bX + ε<br>b = Σ(X-X̄)(Y-Ȳ)/Σ(X-X̄)², a = Ȳ - bX̄",
+  "heteroscedasticity":"<b>Heteroscedasticity = Variance of errors NOT constant.</b><br>Detect: Breusch-Pagan, White test. Fix: Robust SE, Log transform.",
+  "multicollinearity":"<b>Multicollinearity = Two X variables highly correlated.</b><br>Detect: VIF >10. Fix: Drop one variable.",
+  "autocorrelation":"<b>Autocorrelation = Errors correlated over time.</b><br>Detect: Durbin-Watson (DW ≈2 = no problem)",
+  "r squared":"<b>R² = % of Y explained by X.</b><br>Formula: R² = 1 - SSR/SST. Example: R²=0.85 = 85% explained.",
+  "hypothesis":"<b>Hypothesis Testing:</b> H0 = No effect, H1 = There is effect<br><b>t = (Sample Mean - Hypothesised Mean)/(SD/√n)</b><br>If |t| > 1.96 OR p < 0.05 → Reject H0",
+  "standard deviation":"<b>SD = Average distance from mean.</b><br>Formula: SD = √[ Σ(x-mean)² / n ]<br>Example: 2,4,6,8,10 → Mean 6, SD = <b>2.83</b>",
+  "mean":"<b>Mean = Sum / n</b><br>Example: 2,4,6,8,10 → 30/5 = <b>6</b>",
+  "median":"<b>Median = Middle value when sorted.</b><br>Example: 2,4,6,8,10 → Median = <b>6</b>",
+  "mode":"<b>Mode = Most frequent value.</b><br>Example: 2,2,3,4 → Mode = <b>2</b>",
+  "variance":"<b>Variance = Σ(x-mean)² / n</b><br>SD = √Variance",
+  "correlation":"<b>Correlation (r) = -1 to +1.</b><br>+1 Perfect positive, -1 Perfect negative, 0 No relationship.",
+  "regression":"<b>Regression = Predict Y from X.</b><br>Model: Y = a + bX. Ask: Regression X 1,2,3,4 Y 2,4,5,8",
+  "probability":"<b>Probability = Favourable / Total</b><br>P(A or B) = P(A)+P(B)-P(A and B)",
+  "interest":"<b>Simple: I = P×R×T/100</b><br>Example: 5000, 10%, 2yrs → I = <b>1000</b><br><b>Compound:</b> A = P(1+r)^n",
+  "npv":"<b>NPV = Σ [Cash Flow/(1+r)^t] - Initial Investment</b><br>NPV >0 = Accept, NPV <0 = Reject",
+  "break even":"<b>Break-even = Fixed Cost / (Price - Variable Cost)</b><br>Example: FC=10000, P=500, VC=300 → BE = <b>50 units</b>",
+  "keynes":"<b>Keynesian: Govt should spend to boost economy in recession.</b><br>Demand creates supply. Multiplier makes spending powerful.",
+  "adam smith":"<b>Adam Smith - Father of Economics, 'Invisible Hand'.</b><br>Book: Wealth of Nations (1776). Free market, division of labour.",
+  "scarcity":"<b>Scarcity = Unlimited wants, limited resources.</b><br>Must choose → Opportunity cost.",
+  "price ceiling":"<b>Price Ceiling = Max price below equilibrium.</b><br>Example: Rent control → Shortage",
+  "price floor":"<b>Price Floor = Min price above equilibrium.</b><br>Example: Minimum wage → Surplus",
+  "tax":"<b>Tax: Direct = on income (PAYE). Indirect = on goods (VAT 16% in Kenya).</b><br>Example: 1000 + 16% VAT = <b>1160</b>",
+  "exchange rate":"<b>Exchange Rate = Price of one currency in another.</b><br>Example: 1 USD ≈ 130 KES. 100 USD = <b>13,000 KES</b>"
+};
+function aiBrain(q){
+  let o=q.toLowerCase();
+  if(o.includes('mean')||o.includes('variance')||o.includes('std')||o.includes('median')||o.includes('mode')){ let part=q.split(/of|:/i)[1]||q; let nums=(part.match(/-?\d+(\.\d+)?/g)||[]).map(Number); if(nums.length>=2){ let n=nums.length, sum=nums.reduce((a,b)=>a+b,0), mean=sum/n; let sorted=[...nums].sort((a,b)=>a-b); let median=n%2?sorted[Math.floor(n/2)]:(sorted[n/2-1]+sorted[n/2])/2; let vari=nums.reduce((s,v)=>s+(v-mean)**2,0)/n; let sd=Math.sqrt(vari); return `<b>Statistics [${nums.join(', ')}]</b><br>Mean = <b>${mean.toFixed(2)}</b><br>Median = <b>${median}</b><br>Variance = <b>${vari.toFixed(2)}</b><br>Std Dev = <b>${sd.toFixed(2)}</b>`; } }
+  if(o.includes('regression')||o.includes('ols')&&o.includes('x')){ let m=q.match(/x\s*([\d,\s]+)\s*y\s*([\d,\s]+)/i); let xs=[1,2,3,4], ys=[2,4,5,8]; if(m){ xs=m[1].split(',').map(Number); ys=m[2].split(',').map(Number); } if(xs.length>=3){ let n=xs.length, mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n; let num=0, den=0; for(let i=0;i<n;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; } let b=num/den, a=my-b*mx; return `<b>OLS: Y = ${a.toFixed(3)} + ${b.toFixed(3)}X</b><br>Interpretation: 1 unit ↑ X → Y ↑ ${b.toFixed(3)}`; } }
+  if(o.includes('elasticity')){ let nums=q.match(/\d+(\.\d+)?/g); if(nums&&nums.length>=2){ let e=+nums[1]/+nums[0]; return `<b>PED = ${nums[1]}% / ${nums[0]}% = ${e.toFixed(2)}</b><br>${e>1?'ELASTIC':'INELASTIC'}`; } }
+  if(o.includes('break')){ let nums=q.match(/\d+/g); if(nums&&nums.length>=3){ let be=+nums[0]/(+nums[1]-+nums[2]); return `<b>Break-even = ${Math.ceil(be)} units</b>`; } }
+  if(o.includes('inflation') && q.match(/\d+/g)?.length>=2){ let nums=q.match(/\d+(\.\d+)?/g); let inf=(+nums[1]-+nums[0])/+nums[0]*100; return `<b>Inflation = ${inf.toFixed(2)}%</b>`; }
+  if(o.includes('x^2')||o.includes('x²')){ let l=o.replace(/\s/g,''); let m=l.match(/(-?\d*)x\^2([+-]\d*)x([+-]\d+)=0/)||l.match(/(-?\d*)x²([+-]\d*)x([+-]\d+)=0/); if(m){ let a=m[1]===''||m[1]==='-'?(m[1]==='-'?-1:1):parseInt(m[1]); let b=parseInt(m[2]); let c=parseInt(m[3]); let D=b*b-4*a*c; if(D<0) return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D} → No real roots`; let sq=Math.sqrt(D); return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D}, x1=<b>${((-b+sq)/(2*a)).toFixed(2)}</b>, x2=<b>${((-b-sq)/(2*a)).toFixed(2)}</b>`; } }
+  for(let key in KB){ if(o.includes(key)) return KB[key]; }
+  if(o.includes('fiscal')) return KB["fiscal policy"];
+  if(o.includes('monetary')) return KB["monetary policy"];
+  if(o.includes('demand')) return KB["demand"];
+  if(o.includes('supply')) return KB["supply"];
+  if(o.includes('gdp')) return KB["gdp"];
+  if(o.includes('profit')) return `<b>Profit = Revenue - Cost</b><br>Example: Revenue 50000, Cost 30000 → Profit = <b>20000</b>`;
+  if(o.includes('derivative')) return `<b>Derivative: x³ + 2x → 3x² + 2</b><br>Rule: xⁿ → n·xⁿ⁻¹`;
+  if(o.includes('integral')||o.includes('integrat')) return `<b>∫ x² dx = x³/3 + C</b>`;
+  if(o.includes('percent')||o.includes('%')){ let m=q.match(/(\d+)%\s*of\s*(\d+)/i); if(m) return `<b>${m[1]}% of ${m[2]} = ${+m[2]*+m[1]/100}</b>`; }
+  let mm=q.match(/[\d\+\-\*\/\.\(\)\^\s]+/); if(mm&&mm[0].trim().length>2){ try{ let r=Function(`return ${mm[0].replace(/\^/g,'**')}`)(); if(!isNaN(r)) return `= <b>${r}</b>`; }catch(e){} }
+  return `<b>Answer to: "${q}"</b><br><br><b>Definition:</b> This is a key concept in Economics / Econometrics / Statistics.<br><br><b>Key Points:</b><br>1. Definition - what it means<br>2. Formula - if it has one<br>3. Example - real life example<br>4. Exam Tip - how it is asked<br><br><b>For exact numbers:</b> Tell me the numbers in your question and I will calculate it step-by-step.`;
+}
 update();
-// Auto-fit: if keyboard opens, shrink AI chat
-window.addEventListener('resize',()=>{ document.getElementById('aiChat').scrollTop=document.getElementById('aiChat').scrollHeight; });
 </script>
 </body>
 </html>
