@@ -138,7 +138,10 @@ function json(data, status, origin) {
 
 function b64url(bytes) {
   let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
+
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
 
   return btoa(binary)
     .replace(/\+/g, "-")
@@ -168,12 +171,16 @@ function normalPhone(value) {
 
 function adminEmails(env) {
   return String(env.ADMIN_EMAILS || "")
-    .split(",").map(normalEmail).filter(Boolean);
+    .split(",")
+    .map(normalEmail)
+    .filter(Boolean);
 }
 
 function adminPhones(env) {
   return String(env.ADMIN_PHONES || "")
-    .split(",").map(normalPhone).filter(Boolean);
+    .split(",")
+    .map(normalPhone)
+    .filter(Boolean);
 }
 
 function isAdminIdentifier(identifier, env) {
@@ -194,30 +201,46 @@ function validIdentifier(identifier) {
   return /^0\d{9}$/.test(normalPhone(v));
 }
 
+// PASSWORD HASHING
+
 async function passwordHash(password, saltText) {
-  const salt = saltText
-    ? fromB64url(saltText)
-    : crypto.getRandomValues(new Uint8Array(16));
+  try {
+    if (!globalThis.crypto?.subtle) {
+      throw new Error("Web Crypto API is unavailable in this Worker.");
+    }
 
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"]
-  );
+    const salt = saltText
+      ? fromB64url(saltText)
+      : crypto.getRandomValues(new Uint8Array(16));
 
-  const bits = await crypto.subtle.deriveBits({
-    name: "PBKDF2",
-    salt,
-    iterations: 150000,
-    hash: "SHA-256"
-  }, key, 256);
+    if (!(salt instanceof Uint8Array) || salt.length !== 16) {
+      throw new Error("Invalid password salt.");
+    }
 
-  return {
-    hash: b64url(new Uint8Array(bits)),
-    salt: b64url(salt)
-  };
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(String(password)),
+      "PBKDF2",
+      false,
+      ["deriveBits"]
+    );
+
+    const bits = await crypto.subtle.deriveBits({
+      name: "PBKDF2",
+      salt,
+      iterations: 150000,
+      hash: "SHA-256"
+    }, key, 256);
+
+    return {
+      hash: b64url(new Uint8Array(bits)),
+      salt: b64url(salt)
+    };
+
+  } catch (error) {
+    console.error("PASSWORD HASH ERROR:", error?.name, error?.message);
+    throw error;
+  }
 }
 
 async function safeEqual(a, b) {
@@ -227,12 +250,15 @@ async function safeEqual(a, b) {
   if (aa.length !== bb.length) return false;
 
   let diff = 0;
+
   for (let i = 0; i < aa.length; i++) {
     diff |= aa[i] ^ bb[i];
   }
 
   return diff === 0;
 }
+
+// SESSION TOKEN
 
 async function sign(payload, secret) {
   const key = await crypto.subtle.importKey(
@@ -243,10 +269,16 @@ async function sign(payload, secret) {
     ["sign"]
   );
 
-  const body = b64url(encoder.encode(JSON.stringify(payload)));
+  const body = b64url(
+    encoder.encode(JSON.stringify(payload))
+  );
 
   const sig = b64url(new Uint8Array(
-    await crypto.subtle.sign("HMAC", key, encoder.encode(body))
+    await crypto.subtle.sign(
+      "HMAC",
+      key,
+      encoder.encode(body)
+    )
   ));
 
   return body + "." + sig;
@@ -254,22 +286,31 @@ async function sign(payload, secret) {
 
 async function verifyToken(token, secret) {
   try {
-    if (!token || !secret || !token.includes(".")) return null;
+    if (!token || !secret || !token.includes(".")) {
+      return null;
+    }
 
     const [body, signature] = token.split(".");
+
     if (!body || !signature) return null;
 
-    const payload = JSON.parse(decoder.decode(fromB64url(body)));
+    const payload = JSON.parse(
+      decoder.decode(fromB64url(body))
+    );
+
     const expected = await sign(payload, secret);
     const expectedSig = expected.split(".")[1];
 
-    if (!(await safeEqual(signature, expectedSig))) return null;
+    if (!(await safeEqual(signature, expectedSig))) {
+      return null;
+    }
 
     if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) {
       return null;
     }
 
     return payload;
+
   } catch {
     return null;
   }
@@ -294,10 +335,15 @@ async function createSession(user, env) {
 
 async function currentUser(request, env) {
   const auth = request.headers.get("Authorization") || "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+
+  const token = auth.startsWith("Bearer ")
+    ? auth.slice(7)
+    : "";
 
   return verifyToken(token, env.SESSION_SECRET);
 }
+
+// DATABASE RATE LIMITING
 
 async function authRateLimit(db, key) {
   const now = Math.floor(Date.now() / 1000);
@@ -307,12 +353,17 @@ async function authRateLimit(db, key) {
   ).bind(key).first();
 
   if (row?.locked_until > now) {
-    return { blocked: true, seconds: row.locked_until - now };
+    return {
+      blocked: true,
+      seconds: row.locked_until - now
+    };
   }
 
   if (!row || now - row.window_started > 900) {
     await db.prepare(
-      "INSERT OR REPLACE INTO auth_attempts (attempt_key, failures, window_started, locked_until) VALUES (?, 0, ?, 0)"
+      `INSERT OR REPLACE INTO auth_attempts
+      (attempt_key, failures, window_started, locked_until)
+      VALUES (?, 0, ?, 0)`
     ).bind(key, now).run();
   }
 
@@ -327,15 +378,19 @@ async function failedLogin(db, key) {
   ).bind(key).first();
 
   const failures = row && now - row.window_started <= 900
-    ? row.failures + 1 : 1;
+    ? row.failures + 1
+    : 1;
 
   const start = row && now - row.window_started <= 900
-    ? row.window_started : now;
+    ? row.window_started
+    : now;
 
   const locked = failures >= 5 ? now + 900 : 0;
 
   await db.prepare(
-    "INSERT OR REPLACE INTO auth_attempts (attempt_key, failures, window_started, locked_until) VALUES (?, ?, ?, ?)"
+    `INSERT OR REPLACE INTO auth_attempts
+    (attempt_key, failures, window_started, locked_until)
+    VALUES (?, ?, ?, ?)`
   ).bind(key, failures, start, locked).run();
 }
 
@@ -347,16 +402,27 @@ async function clearFailures(db, key) {
 
 function requestKey(request, identifier) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  return ip + ":" + String(identifier || "").trim().toLowerCase();
+
+  return ip + ":" + String(identifier || "")
+    .trim()
+    .toLowerCase();
 }
+
+// MAIN WORKER
 
 export default {
   async fetch(request, env) {
     const allowedOrigin = env.ALLOWED_ORIGIN || "https://ptalc1.github.io";
     const origin = request.headers.get("Origin") || "";
 
-    if (origin && allowedOrigin !== "*" && origin !== allowedOrigin) {
-      return json({ error: "Website origin not authorised." }, 403, allowedOrigin);
+    if (
+      origin &&
+      allowedOrigin !== "*" &&
+      origin !== allowedOrigin
+    ) {
+      return json({
+        error: "Website origin not authorised."
+      }, 403, allowedOrigin);
     }
 
     if (request.method === "OPTIONS") {
@@ -378,7 +444,9 @@ export default {
       request.method !== "POST" &&
       !(request.method === "GET" && path === "/api/me")
     ) {
-      return json({ error: "Method not allowed." }, 405, allowedOrigin);
+      return json({
+        error: "Method not allowed."
+      }, 405, allowedOrigin);
     }
 
     try {
@@ -393,7 +461,10 @@ export default {
         "/api/logout"
       ];
 
+      // AUTHENTICATION ROUTES
+
       if (authRoutes.includes(path)) {
+
         if (path === "/api/me") {
           const user = await currentUser(request, env);
 
@@ -406,27 +477,44 @@ export default {
                   identifier: user.identifier
                 }
               }, 200, allowedOrigin)
-            : json({ authenticated: false }, 401, allowedOrigin);
+            : json({
+                authenticated: false
+              }, 401, allowedOrigin);
         }
 
         if (path === "/api/logout") {
-          return json({ success: true }, 200, allowedOrigin);
+          return json({
+            success: true
+          }, 200, allowedOrigin);
         }
 
         const body = await request.json();
 
-        if (!body || typeof body !== "object" || Array.isArray(body)) {
-          return json({ error: "Invalid request data." }, 400, allowedOrigin);
+        if (
+          !body ||
+          typeof body !== "object" ||
+          Array.isArray(body)
+        ) {
+          return json({
+            error: "Invalid request data."
+          }, 400, allowedOrigin);
         }
 
         let identifier = String(
           body.identifier || body.email || body.phone || ""
         ).trim();
 
+        // REGISTRATION
+
         if (path === "/api/register") {
-          const name = String(body.name || "").trim().slice(0, 80);
+          const name = String(body.name || "")
+            .trim()
+            .slice(0, 80);
+
           let email = normalEmail(body.email);
-          let phone = body.phone ? normalPhone(body.phone) : null;
+          let phone = body.phone
+            ? normalPhone(body.phone)
+            : null;
 
           if (!email && !phone && body.identifier) {
             if (String(body.identifier).includes("@")) {
@@ -441,11 +529,15 @@ export default {
           const password = String(body.password || "");
 
           if (!env.SESSION_SECRET) {
-            throw new Error("SESSION_SECRET is missing from Worker secrets.");
+            throw new Error(
+              "SESSION_SECRET is missing from Worker secrets."
+            );
           }
 
           if (name.length < 2) {
-            return json({ error: "Enter your full name." }, 400, allowedOrigin);
+            return json({
+              error: "Enter your full name."
+            }, 400, allowedOrigin);
           }
 
           if (!email && !phone) {
@@ -455,7 +547,9 @@ export default {
           }
 
           if (email && !validIdentifier(email)) {
-            return json({ error: "Enter a valid email address." }, 400, allowedOrigin);
+            return json({
+              error: "Enter a valid email address."
+            }, 400, allowedOrigin);
           }
 
           if (phone && !validIdentifier(phone)) {
@@ -480,6 +574,7 @@ export default {
           }
 
           const key = requestKey(request, identifier);
+
           const limit = await authRateLimit(env.DB, key);
 
           if (limit.blocked) {
@@ -488,8 +583,13 @@ export default {
             }, 429, allowedOrigin);
           }
 
+          // HASH PASSWORD
+
           const hashed = await passwordHash(password);
+
           const id = crypto.randomUUID();
+
+          // SAVE USER TO D1
 
           try {
             await env.DB.prepare(`
@@ -505,11 +605,19 @@ export default {
               hashed.salt,
               Math.floor(Date.now() / 1000)
             ).run();
+
           } catch (error) {
-            console.error("REGISTRATION DATABASE ERROR:", error);
+            console.error(
+              "REGISTRATION DATABASE ERROR:",
+              error?.name,
+              error?.message,
+              error?.stack
+            );
 
             if (
-              String(error.message || "").toLowerCase().includes("unique")
+              String(error.message || "")
+                .toLowerCase()
+                .includes("unique")
             ) {
               return json({
                 error: "An account with that email or phone number already exists."
@@ -539,14 +647,19 @@ export default {
           }, 201, allowedOrigin);
         }
 
+        // LOGIN
+
         if (path === "/api/login") {
           if (!env.SESSION_SECRET) {
-            throw new Error("SESSION_SECRET is missing from Worker secrets.");
+            throw new Error(
+              "SESSION_SECRET is missing from Worker secrets."
+            );
           }
 
           const password = String(body.password || "");
 
           const key = requestKey(request, identifier);
+
           const limit = await authRateLimit(env.DB, key);
 
           if (limit.blocked) {
@@ -565,6 +678,8 @@ export default {
 
           let user = null;
 
+          // ADMIN LOGIN
+
           if (
             isAdminIdentifier(identifier, env) &&
             env.ADMIN_PASSWORD &&
@@ -576,7 +691,9 @@ export default {
               role: "admin",
               identifier
             };
+
           } else if (!isAdminIdentifier(identifier, env)) {
+
             const normalized = identifier.includes("@")
               ? normalEmail(identifier)
               : normalPhone(identifier);
@@ -591,7 +708,12 @@ export default {
                 record.password_salt
               );
 
-              if (await safeEqual(calculated.hash, record.password_hash)) {
+              if (
+                await safeEqual(
+                  calculated.hash,
+                  record.password_hash
+                )
+              ) {
                 user = {
                   id: record.id,
                   name: record.name,
@@ -604,7 +726,10 @@ export default {
 
           if (!user) {
             await failedLogin(env.DB, key);
-            return json({ error: "Incorrect login details." }, 401, allowedOrigin);
+
+            return json({
+              error: "Incorrect login details."
+            }, 401, allowedOrigin);
           }
 
           await clearFailures(env.DB, key);
@@ -635,31 +760,44 @@ export default {
         }
 
         if (!env.OPENROUTER_API_KEY) {
-          throw new Error("OPENROUTER_API_KEY is missing from Worker secrets.");
+          throw new Error(
+            "OPENROUTER_API_KEY is missing from Worker secrets."
+          );
         }
 
         const body = await request.json();
 
-        let messages = Array.isArray(body.messages) ? body.messages : [];
+        let messages = Array.isArray(body.messages)
+          ? body.messages
+          : [];
 
         if (messages.length === 0 && body.question) {
           let question = String(body.question).slice(0, 12000);
 
           if (body.subject) {
-            question = "Subject: " + String(body.subject) + "\n\n" + question;
+            question = "Subject: " +
+              String(body.subject) +
+              "\n\n" +
+              question;
           }
 
           if (body.mode) {
-            question += "\n\nAnswer style: " + String(body.mode);
+            question += "\n\nAnswer style: " +
+              String(body.mode);
           }
 
           const content = [];
           const attachment = body.attachment;
 
+          // TEXT DOCUMENT
+
           if (attachment?.type === "text") {
-            question += "\n\nUploaded document content:\n" +
+            question +=
+              "\n\nUploaded document content:\n" +
               String(attachment.text || "").slice(0, 45000);
           }
+
+          // IMAGE ATTACHMENT
 
           if (attachment?.type === "image") {
             const imageData = attachment.data;
@@ -668,7 +806,9 @@ export default {
               typeof imageData !== "string" ||
               !/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(imageData)
             ) {
-              return json({ error: "Invalid image attachment." }, 400, allowedOrigin);
+              return json({
+                error: "Invalid image attachment."
+              }, 400, allowedOrigin);
             }
 
             if (imageData.length > 8 * 1024 * 1024) {
@@ -685,31 +825,45 @@ export default {
 
             content.push({
               type: "image_url",
-              image_url: { url: imageData }
+              image_url: {
+                url: imageData
+              }
             });
           }
 
           if (content.length === 0) {
-            content.push({ type: "text", text: question });
+            content.push({
+              type: "text",
+              text: question
+            });
           }
 
           messages = [{
             role: "user",
-            content: content.length === 1 ? content[0].text : content
+            content: content.length === 1
+              ? content[0].text
+              : content
           }];
         }
 
         messages = messages.filter(m =>
           m &&
           ["user", "assistant"].includes(m.role) &&
-          (typeof m.content === "string" || Array.isArray(m.content))
+          (
+            typeof m.content === "string" ||
+            Array.isArray(m.content)
+          )
         ).slice(-20);
 
         if (!messages.length) {
-          return json({ error: "Please enter a question." }, 400, allowedOrigin);
+          return json({
+            error: "Please enter a question."
+          }, 400, allowedOrigin);
         }
 
         const model = env.AI_MODEL || "openai/gpt-4o-mini";
+
+        // OPENROUTER REQUEST
 
         const aiResponse = await fetch(
           "https://openrouter.ai/api/v1/chat/completions",
@@ -725,7 +879,10 @@ export default {
             body: JSON.stringify({
               model,
               messages: [
-                { role: "system", content: SYSTEM_PROMPT },
+                {
+                  role: "system",
+                  content: SYSTEM_PROMPT
+                },
                 ...messages
               ],
               temperature: 0.3,
@@ -747,7 +904,9 @@ export default {
         const answer = result.choices?.[0]?.message?.content;
 
         if (!answer) {
-          return json({ error: "AI returned an empty answer." }, 502, allowedOrigin);
+          return json({
+            error: "AI returned an empty answer."
+          }, 502, allowedOrigin);
         }
 
         return json({
@@ -757,19 +916,23 @@ export default {
         }, 200, allowedOrigin);
       }
 
-      return json({ error: "Endpoint not found." }, 404, allowedOrigin);
+      return json({
+        error: "Endpoint not found."
+      }, 404, allowedOrigin);
 
-   } catch (error) {
-  console.error(
-    "ECONOMICS SOLVER ERROR:",
-    error?.name || "UnknownError",
-    error?.message || String(error),
-    error?.stack || "No stack trace"
-  );
+    } catch (error) {
+      console.error(
+        "ECONOMICS SOLVER ERROR:",
+        error?.name || "UnknownError",
+        error?.message || String(error),
+        error?.stack || "No stack trace"
+      );
 
-  return json({
-    error: "Unable to process your request.",
-    details: error?.message || String(error) || "Unknown error",
-    errorType: error?.name || "UnknownError"
-  }, 500, allowedOrigin);
-}
+      return json({
+        error: "Unable to process your request.",
+        details: error?.message || String(error) || "Unknown error",
+        errorType: error?.name || "UnknownError"
+      }, 500, allowedOrigin);
+    }
+  }
+};
