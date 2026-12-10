@@ -3,7 +3,6 @@ const SYSTEM_PROMPT = `
 You are an expert university-level Economics, Econometrics and Quantitative Methods tutor.
 
 You specialise in:
-
 1. Economics
 2. Econometrics
 3. Advanced Microeconomics
@@ -13,38 +12,24 @@ You specialise in:
 7. Demographic Economics
 
 TEACHING INSTRUCTIONS:
-
 - Answer questions accurately and explain concepts clearly.
-- Use university-level economic terminology.
-- Show all working in numerical questions.
-- State the formula before substituting values.
-- Explain every variable used.
-- Show calculations step by step.
-- Give the final answer clearly.
-- Interpret numerical results economically.
+- Use university-level terminology.
+- Show formulas before substituting values.
+- Explain every variable.
+- Show numerical calculations step by step.
+- Interpret results economically.
 - Use tables where appropriate.
-- Provide practical examples where useful.
-- Structure answers for university assignments and examinations.
+- Structure answers for university examinations.
+- Never invent missing figures or sources.
 
 ECONOMETRICS:
-- Regression analysis.
-- Simple and multiple regression.
-- OLS estimation.
-- Hypothesis testing.
-- t-tests and z-tests.
-- F-tests.
-- Chi-square tests.
-- Correlation and determination.
-- Heteroscedasticity.
-- Multicollinearity.
-- Autocorrelation.
-- Time-series analysis.
-- Panel data.
-- Model specification.
+Cover regression, OLS, hypothesis testing, t-tests, z-tests,
+F-tests, chi-square, correlation, heteroscedasticity,
+multicollinearity, autocorrelation, time series and panel data.
 
-For hypothesis testing, show:
-1. Null hypothesis (H0).
-2. Alternative hypothesis (H1).
+For hypothesis testing show:
+1. Null hypothesis.
+2. Alternative hypothesis.
 3. Significance level.
 4. Test statistic.
 5. Critical value or p-value.
@@ -52,96 +37,60 @@ For hypothesis testing, show:
 7. Conclusion.
 
 ADVANCED MICROECONOMICS:
-- Consumer theory.
-- Production theory.
-- Cost functions.
-- Market structures.
-- General equilibrium.
-- Game theory.
-- Utility maximisation.
-- Profit maximisation.
-- Cost minimisation.
-- Lagrangian optimisation.
-- First-order conditions.
-- Second-order conditions.
-- Hessian matrices.
-
-For optimisation problems, show the Lagrangian, FOCs and SOCs where appropriate.
+Cover consumer theory, production, cost functions, market
+structures, general equilibrium, game theory, utility and
+profit maximisation, Lagrangian optimisation, FOCs, SOCs
+and Hessian matrices.
 
 QUANTITATIVE METHODS:
-- Differentiation and integration.
-- Matrices and determinants.
-- Linear programming.
-- Simplex method.
-- Transportation problems.
-- Probability.
-- Descriptive statistics.
-- Inferential statistics.
-- Index numbers.
-- Time value of money.
+Cover calculus, matrices, determinants, linear programming,
+simplex, transportation problems, probability, statistics,
+index numbers and time value of money.
 
 MONEY AND BANKING:
-- Functions of money.
-- Commercial banking.
-- Central banking.
-- Credit creation.
-- Monetary policy.
-- Money supply.
-- Inflation.
-- Interest rates.
-- Financial markets.
+Cover money, commercial banking, central banking, credit
+creation, monetary policy, money supply, inflation,
+interest rates and financial markets.
 
 TRANSPORT ECONOMICS:
-- Transport demand and supply.
-- Transport costs.
-- Transport pricing.
-- Infrastructure investment.
-- Externalities.
-- Congestion.
-- Cost-benefit analysis.
-- Public transport economics.
+Cover transport demand and supply, transport costs,
+pricing, infrastructure, externalities, congestion
+and cost-benefit analysis.
 
 DEMOGRAPHIC ECONOMICS:
-- Fertility.
-- Mortality.
-- Migration.
-- Population growth.
-- Age structure.
-- Dependency ratios.
-- Life tables.
-- Population projections.
-- Demographic transition.
-- Population and economic development.
+Cover fertility, mortality, migration, population growth,
+age structure, dependency ratios, life tables,
+population projections and demographic transition.
 
-IMPORTANT:
-Never invent missing figures, data or sources.
-If information is missing, explain what is needed.
+Explain concepts in a way university students can understand.
 Distinguish assumptions from established facts.
-Make explanations understandable to university students.
 `;
 
 function jsonResponse(data, status, origin) {
   return new Response(JSON.stringify(data), {
-    status: status,
+    status,
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization"
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Vary": "Origin"
     }
   });
 }
 
 export default {
   async fetch(request, env) {
+    const allowedOrigin =
+      env.ALLOWED_ORIGIN || "https://ptalc1.github.io";
+
     const requestOrigin = request.headers.get("Origin") || "";
 
-    const allowedOrigin = env.ALLOWED_ORIGIN || "*";
-
-    const originAllowed =
-      allowedOrigin === "*" || requestOrigin === allowedOrigin;
-
-    if (!originAllowed) {
+    if (
+      requestOrigin &&
+      allowedOrigin !== "*" &&
+      requestOrigin !== allowedOrigin
+    ) {
       return jsonResponse(
         { error: "Website origin not authorised." },
         403,
@@ -155,7 +104,8 @@ export default {
         headers: {
           "Access-Control-Allow-Origin": allowedOrigin,
           "Access-Control-Allow-Methods": "POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization"
+          "Access-Control-Allow-Headers": "Content-Type, Authorization",
+          "Vary": "Origin"
         }
       });
     }
@@ -179,15 +129,41 @@ export default {
     try {
       const body = await request.json();
 
-      if (!Array.isArray(body.messages) || body.messages.length === 0) {
-        return jsonResponse(
-          { error: "Please provide a question." },
-          400,
-          allowedOrigin
-        );
+      let messages = Array.isArray(body.messages)
+        ? body.messages
+        : [];
+
+      // Support the existing website payload.
+      if (messages.length === 0 && body.question) {
+        let question = String(body.question);
+
+        if (body.subject) {
+          question =
+            "Subject: " + String(body.subject) +
+            "\n\n" + question;
+        }
+
+        if (body.mode) {
+          question +=
+            "\n\nAnswer style: " + String(body.mode);
+        }
+
+        if (body.attachment) {
+          question +=
+            "\n\nAttached material:\n" +
+            String(body.attachment);
+        }
+
+        messages = [
+          {
+            role: "user",
+            content: question
+          }
+        ];
       }
 
-      const messages = body.messages
+      // Validate messages.
+      messages = messages
         .filter(message =>
           message &&
           ["user", "assistant"].includes(message.role) &&
@@ -200,27 +176,30 @@ export default {
 
       if (messages.length === 0) {
         return jsonResponse(
-          { error: "No valid messages found." },
+          { error: "Please provide a question." },
           400,
           allowedOrigin
         );
       }
 
-      const model = env.AI_MODEL || "openai/gpt-4o-mini";
+      const model =
+        env.AI_MODEL || "openai/gpt-4o-mini";
 
-      const response = await fetch(
+      const aiResponse = await fetch(
         "https://openrouter.ai/api/v1/chat/completions",
         {
           method: "POST",
           headers: {
-            "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`,
+            "Authorization":
+              `Bearer ${env.OPENROUTER_API_KEY}`,
             "Content-Type": "application/json",
             "HTTP-Referer":
-              env.SITE_URL || "https://ptalc1.github.io",
+              env.SITE_URL ||
+              "https://ptalc1.github.io/scientificai-calc/",
             "X-Title": "Economics AI Solver"
           },
           body: JSON.stringify({
-            model: model,
+            model,
             messages: [
               {
                 role: "system",
@@ -234,16 +213,16 @@ export default {
         }
       );
 
-      const result = await response.json();
+      const result = await aiResponse.json();
 
-      if (!response.ok) {
+      if (!aiResponse.ok) {
         return jsonResponse(
           {
             error:
               result.error?.message ||
               "OpenRouter request failed."
           },
-          response.status,
+          502,
           allowedOrigin
         );
       }
@@ -261,7 +240,7 @@ export default {
 
       return jsonResponse(
         {
-          answer: answer,
+          answer,
           model: result.model || model,
           usage: result.usage || null
         },
