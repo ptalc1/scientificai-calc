@@ -5,9 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7057e8">
-<title>Economics AI Solver</title>
+<title>Scientific Calculator</title>
 
-<!-- MathJax configuration -->
 <script>
 window.MathJax = {
   tex: {
@@ -17,10 +16,7 @@ window.MathJax = {
     packages: {'[+]': ['ams']}
   },
   options: {
-    skipHtmlTags: [
-      'script', 'noscript', 'style',
-      'textarea', 'pre', 'code'
-    ]
+    skipHtmlTags: ['script','noscript','style','textarea','pre','code']
   },
   chtml: {
     scale: 1,
@@ -36,101 +32,142 @@ window.MathJax = {
 
 <style>
 :root {
-  --bg: #11131a;
+  --bg: #10121a;
   --panel: #1b1e29;
   --purple: #7057e8;
   --text: #f5f5fa;
   --muted: #aeb2c2;
+  --border: #303445;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html, body {
+body {
   margin: 0;
-  min-height: 100%;
-  font-family: Arial, sans-serif;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
+  font-family: Arial, sans-serif;
 }
 
-body {
-  min-height: 100dvh;
-}
-
-.app {
-  max-width: 900px;
-  margin: auto;
-  min-height: 100dvh;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 2px;
-}
-
-h1 {
-  font-size: 18px;
-  margin: 0;
-}
-
-.tag {
-  font-size: 11px;
-  color: #c9c0ff;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid #303445;
-  border-radius: 14px;
-  padding: 10px;
-}
-
-.calc-display {
-  background: #0b0d12;
-  border-radius: 9px;
-  padding: 12px;
-  text-align: right;
-  font-size: 23px;
-  min-height: 48px;
-  overflow-wrap: anywhere;
-  margin-bottom: 8px;
-}
-
-.keys {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 5px;
-}
-
-button, select, input, textarea {
+button, input, select {
   font: inherit;
 }
 
 button {
   border: 0;
-  border-radius: 8px;
-  padding: 10px 5px;
+  border-radius: 9px;
+  padding: 11px;
   background: #343849;
   color: white;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: 0.55;
+  opacity: .5;
   cursor: not-allowed;
 }
 
-button:active {
-  filter: brightness(1.25);
+input, select {
+  width: 100%;
+  background: #10131c;
+  color: white;
+  border: 1px solid #41475b;
+  border-radius: 9px;
+  padding: 12px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--purple);
+}
+
+.app {
+  max-width: 950px;
+  margin: auto;
+  min-height: 100vh;
+  padding: 12px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.brand {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.header-actions {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.mode-button {
+  background: var(--purple);
+  font-size: 12px;
+  font-weight: bold;
+  padding: 10px 13px;
+}
+
+.logout-button {
+  background: #343849;
+  font-size: 12px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.calc-panel {
+  max-width: 540px;
+  margin: 35px auto;
+}
+
+.calc-display {
+  background: #090b10;
+  border-radius: 10px;
+  padding: 20px 13px;
+  min-height: 75px;
+  text-align: right;
+  font-size: 28px;
+  overflow-wrap: anywhere;
+  margin-bottom: 10px;
+}
+
+.calc-result {
+  color: #a99aff;
+  font-size: 13px;
+  min-height: 18px;
+  text-align: right;
+  margin-bottom: 9px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.keys button {
+  min-height: 48px;
+  font-size: 14px;
 }
 
 .num {
@@ -146,48 +183,32 @@ button:active {
 }
 
 .sci {
-  font-size: 12px;
-}
-
-.section-title {
-  font-weight: bold;
-  font-size: 14px;
-  margin: 0 0 8px;
+  background: #39334f;
+  font-size: 12px !important;
 }
 
 .ai-panel {
-  flex: 1;
-  min-height: 440px;
-  display: flex;
+  display: none;
+  min-height: 500px;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .controls {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 7px;
-}
-
-select {
-  width: 100%;
-  background: #10131c;
-  color: white;
-  border: 1px solid #41475b;
-  border-radius: 8px;
-  padding: 10px;
-  min-width: 0;
+  gap: 8px;
 }
 
 .chat {
-  flex: 1;
-  min-height: 260px;
+  min-height: 270px;
+  max-height: 55vh;
   overflow-y: auto;
   background: #11141d;
   border: 1px solid #34394b;
   border-radius: 10px;
   padding: 10px;
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
 .message {
@@ -197,25 +218,22 @@ select {
   margin: 9px 0;
   font-size: 14px;
   line-height: 1.7;
+  white-space: pre-wrap;
 }
 
 .user {
   background: #5540bb;
   margin-left: 12%;
-  white-space: pre-wrap;
 }
 
 .assistant {
   background: #252a38;
   border-left: 3px solid #8a79ff;
   margin-right: 4%;
-  white-space: pre-wrap;
 }
 
-/* Mathematical formula styling */
-
 .assistant mjx-container {
-  color: #ffffff !important;
+  color: white !important;
   max-width: 100%;
 }
 
@@ -223,11 +241,11 @@ select {
   display: block;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 14px 5px;
-  margin: 14px 0 !important;
-  text-align: center !important;
+  padding: 13px 5px;
+  margin: 12px 0 !important;
   background: #191e2c;
   border-radius: 8px;
+  text-align: center !important;
 }
 
 .assistant mjx-container::-webkit-scrollbar {
@@ -235,58 +253,8 @@ select {
 }
 
 .assistant mjx-container::-webkit-scrollbar-thumb {
-  background: #7057e8;
-  border-radius: 10px;
-}
-
-.assistant mjx-math {
-  max-width: 100%;
-}
-
-.assistant p {
-  margin: 9px 0;
-}
-
-.assistant table {
-  border-collapse: collapse;
-  width: 100%;
-  margin: 12px 0;
-  font-size: 13px;
-}
-
-.assistant th,
-.assistant td {
-  border: 1px solid #454b60;
-  padding: 8px;
-  text-align: left;
-}
-
-.assistant th {
-  background: #343849;
-}
-
-.row {
-  display: flex;
-  gap: 7px;
-}
-
-.row input[type=text] {
-  flex: 1;
-  min-width: 0;
-}
-
-input[type=text] {
-  background: #10131c;
-  color: white;
-  border: 1px solid #41475b;
-  border-radius: 10px;
-  padding: 12px;
-}
-
-.send {
   background: var(--purple);
-  font-weight: bold;
-  padding: 0 17px;
+  border-radius: 10px;
 }
 
 .actions {
@@ -302,7 +270,7 @@ input[type=text] {
 
 .file-label {
   display: inline-block;
-  padding: 10px 12px;
+  padding: 11px 12px;
   border-radius: 8px;
   background: #245e48;
   font-size: 12px;
@@ -313,24 +281,33 @@ input[type=text] {
   display: none;
 }
 
-.status {
-  font-size: 12px;
-  color: #ffc46b;
-  min-height: 16px;
+.row {
+  display: flex;
+  gap: 7px;
 }
 
-.hint {
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.5;
+.row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.send {
+  background: var(--purple);
+  font-weight: bold;
+}
+
+.status {
+  color: #ffc46b;
+  font-size: 12px;
+  min-height: 16px;
 }
 
 .attachment-preview {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
-  padding: 8px;
+  padding: 9px;
   background: #202637;
   border-radius: 8px;
   font-size: 12px;
@@ -338,10 +315,97 @@ input[type=text] {
 
 .attachment-preview button {
   background: #c63c48;
-  padding: 6px 10px;
+}
+
+.auth-screen {
+  max-width: 420px;
+  margin: 55px auto;
+}
+
+.auth-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 22px;
+}
+
+.auth-title {
+  font-size: 23px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.auth-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-form label {
+  font-size: 12px;
+  color: #c7c9d4;
+}
+
+.auth-form input {
+  margin-top: 6px;
+}
+
+.primary {
+  background: var(--purple);
+  font-weight: bold;
+  padding: 13px;
+}
+
+.switch-auth {
+  background: transparent;
+  color: #a99aff;
+  padding: 5px;
+}
+
+.auth-error {
+  color: #ff8585;
+  font-size: 12px;
+  min-height: 18px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.user-info {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 10px;
 }
 
 @media(max-width:600px) {
+  .app {
+    padding: 9px;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  .calc-panel {
+    margin-top: 20px;
+  }
+
+  .keys {
+    gap: 5px;
+  }
+
+  .keys button {
+    min-height: 45px;
+    padding: 7px 3px;
+  }
+
   .assistant mjx-container {
     font-size: 90% !important;
   }
@@ -349,25 +413,22 @@ input[type=text] {
   .assistant mjx-container[display="true"] {
     text-align: left !important;
   }
-}
-
-@media(min-width:700px) {
-  .app {
-    padding: 18px;
-  }
-
-  .calc-panel {
-    max-width: 520px;
-    width: 100%;
-    margin: auto;
-  }
-
-  .ai-panel {
-    min-height: 520px;
-  }
 
   .controls {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr;
+  }
+
+  .chat {
+    max-height: 50vh;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .mode-button, .logout-button {
+    padding: 9px 7px;
+    font-size: 11px;
   }
 }
 </style>
@@ -377,23 +438,182 @@ input[type=text] {
 
 <div class="app">
 
-<header>
-  <div>
-    <h1>📘 Economics AI Solver</h1>
-    <div class="tag">
-      Economics • Econometrics • Quantitative Methods
-    </div>
+<header id="mainHeader" class="hidden">
+  <div class="brand">Scientific Calculator</div>
+
+  <div class="header-actions">
+    <button id="modeButton" class="mode-button" onclick="toggleMode()">
+      AI Mode
+    </button>
+
+    <button class="logout-button" onclick="logout()">
+      Logout
+    </button>
   </div>
-  <button onclick="clearChat()">Clear chat</button>
 </header>
+
+<!-- LOGIN AND REGISTRATION -->
+
+<section id="authScreen" class="auth-screen">
+
+  <div class="auth-card">
+
+    <div class="auth-title" id="authTitle">Welcome back</div>
+
+    <div class="auth-subtitle" id="authSubtitle">
+      Sign in to continue.
+    </div>
+
+    <!-- LOGIN -->
+
+    <form id="loginForm" class="auth-form">
+
+      <label>
+        Email address or phone number
+
+        <input
+          id="loginIdentifier"
+          type="text"
+          placeholder="Email or 0712345678"
+          autocomplete="username"
+          required
+        >
+      </label>
+
+      <label>
+        Four-digit password
+
+        <input
+          id="loginPassword"
+          type="password"
+          inputmode="numeric"
+          maxlength="4"
+          pattern="[0-9]{4}"
+          placeholder="Enter password"
+          autocomplete="current-password"
+          required
+        >
+      </label>
+
+      <button class="primary" type="submit" id="loginButton">
+        Login
+      </button>
+
+      <div class="auth-error" id="loginError"></div>
+
+      <button
+        type="button"
+        class="switch-auth"
+        onclick="showRegister()"
+      >
+        Create a new account
+      </button>
+
+    </form>
+
+    <!-- REGISTRATION -->
+
+    <form id="registerForm" class="auth-form hidden">
+
+      <label>
+        Full name
+
+        <input
+          id="registerName"
+          type="text"
+          maxlength="80"
+          placeholder="Your full name"
+          autocomplete="name"
+          required
+        >
+      </label>
+
+      <label>
+        Email address
+
+        <input
+          id="registerEmail"
+          type="email"
+          placeholder="example@email.com"
+          autocomplete="email"
+        >
+      </label>
+
+      <label>
+        Phone number
+
+        <input
+          id="registerPhone"
+          type="tel"
+          placeholder="0712345678"
+          maxlength="13"
+          autocomplete="tel"
+        >
+      </label>
+
+      <label>
+        Four-digit password
+
+        <input
+          id="registerPassword"
+          type="password"
+          inputmode="numeric"
+          maxlength="4"
+          pattern="[0-9]{4}"
+          placeholder="Create a 4-digit password"
+          autocomplete="new-password"
+          required
+        >
+      </label>
+
+      <label>
+        Confirm password
+
+        <input
+          id="confirmPassword"
+          type="password"
+          inputmode="numeric"
+          maxlength="4"
+          pattern="[0-9]{4}"
+          placeholder="Repeat your password"
+          autocomplete="new-password"
+          required
+        >
+      </label>
+
+      <button class="primary" type="submit" id="registerButton">
+        Register
+      </button>
+
+      <div class="auth-error" id="registerError"></div>
+
+      <button
+        type="button"
+        class="switch-auth"
+        onclick="showLogin()"
+      >
+        Already have an account? Login
+      </button>
+
+    </form>
+
+    <div class="user-info">
+      Your account is protected by secure server-side authentication.
+    </div>
+
+  </div>
+
+</section>
 
 <!-- SCIENTIFIC CALCULATOR -->
 
-<section class="panel calc-panel">
+<section id="calculatorSection" class="panel calc-panel hidden">
 
-  <div class="section-title">Scientific calculator</div>
+  <div class="section-title">Scientific Calculator</div>
 
   <div id="display" class="calc-display">0</div>
+
+  <div id="calcResult" class="calc-result"></div>
 
   <div class="keys">
 
@@ -433,13 +653,14 @@ input[type=text] {
     <button class="equal" onclick="calculate()">=</button>
 
   </div>
+
 </section>
 
 <!-- AI TUTOR -->
 
-<section class="panel ai-panel">
+<section id="aiSection" class="panel ai-panel">
 
-  <div class="section-title">Ask the AI tutor</div>
+  <div class="section-title">AI Assistant</div>
 
   <div class="controls">
 
@@ -467,19 +688,19 @@ input[type=text] {
   <div class="actions">
 
     <button onclick="insertPrompt('Solve this question step by step and show all workings: ')">
-      🧮 Solve a calculation
+      Solve calculation
     </button>
 
     <button onclick="insertPrompt('Write a well-structured 10-mark university answer on: ')">
-      📝 10-mark answer
+      10-mark answer
     </button>
 
     <button onclick="insertPrompt('Explain the theory, assumptions, diagram description and limitations of: ')">
-      📚 Explain theory
+      Explain theory
     </button>
 
     <label class="file-label" for="fileInput">
-      📎 Attach image / PDF / DOCX / TXT
+      Attach image / PDF / DOCX / TXT
     </label>
 
     <input
@@ -494,64 +715,393 @@ input[type=text] {
   <div id="chat" class="chat">
 
     <div class="message assistant">
-      Hello! Welcome to Economics AI Solver.
+      Welcome!
 
-      Ask questions from any of the seven subjects.
+      Ask your questions in Economics, Econometrics,
+      Advanced Microeconomics, Money and Banking,
+      Quantitative Methods, Transport Economics
+      and Demographic Economics.
 
-      I can:
-      • Explain economic concepts.
-      • Solve numerical questions.
-      • Show mathematical formulas.
-      • Interpret econometric output.
-      • Analyse uploaded examination questions.
-      • Structure university examination answers.
-
-      Mathematical equations will be displayed using professional notation.
+      You can also upload examination questions
+      and documents for analysis.
     </div>
 
   </div>
 
-  <div id="attachment" class="hint"></div>
+  <div id="attachment"></div>
 
   <div class="row">
-
     <input
       id="question"
       type="text"
-      placeholder="Type your economics or maths question..."
+      placeholder="Enter your question..."
       onkeydown="if(event.key==='Enter')sendQuestion()"
     >
 
-    <button class="send" id="sendBtn" onclick="sendQuestion()">
-      Send ➤
+    <button
+      class="send"
+      id="sendBtn"
+      onclick="sendQuestion()"
+    >
+      Send
     </button>
-
   </div>
 
   <div id="status" class="status"></div>
-
-  <div class="hint">
-    Requires an internet connection. Never put API keys in this HTML file.
-    Mathematical formatting requires MathJax to load from its CDN.
-  </div>
 
 </section>
 
 </div>
 
 <script>
+/* CONFIGURATION */
+
+const API_URL =
+  "https://economics-ai-solver.orwadenzel.workers.dev";
+
+let token = localStorage.getItem("scientific_session") || "";
+let currentUser = null;
+
 let expression = "";
-let answer = 0;
 let attachedContent = null;
 let attachedName = "";
 
-const display = document.getElementById("display");
+/* AUTHENTICATION */
+
+async function apiRequest(path, data = null) {
+
+  const headers = {
+    "Content-Type": "application/json"
+  };
+
+  if (token) {
+    headers.Authorization = "Bearer " + token;
+  }
+
+  const options = {
+    method: data === null ? "GET" : "POST",
+    headers
+  };
+
+  if (data !== null) {
+    options.body = JSON.stringify(data);
+  }
+
+  const response = await fetch(
+    API_URL + path,
+    options
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw Error(result.error || "Request failed.");
+  }
+
+  return result;
+}
+
+function showLogin() {
+
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("registerForm").classList.add("hidden");
+
+  document.getElementById("authTitle").textContent = "Welcome back";
+
+  document.getElementById("authSubtitle").textContent =
+    "Sign in to continue.";
+
+  document.getElementById("loginError").textContent = "";
+  document.getElementById("registerError").textContent = "";
+}
+
+function showRegister() {
+
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.remove("hidden");
+
+  document.getElementById("authTitle").textContent = "Create account";
+
+  document.getElementById("authSubtitle").textContent =
+    "Register to access the calculator.";
+
+  document.getElementById("loginError").textContent = "";
+  document.getElementById("registerError").textContent = "";
+}
+
+function showApplication() {
+
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("mainHeader").classList.remove("hidden");
+
+  document.getElementById("calculatorSection").classList.remove("hidden");
+  document.getElementById("aiSection").style.display = "none";
+
+  document.getElementById("modeButton").textContent = "AI Mode";
+
+  document.querySelector(".brand").textContent =
+    "Scientific Calculator";
+
+}
+
+function showAuth() {
+
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("mainHeader").classList.add("hidden");
+
+  document.getElementById("calculatorSection").classList.add("hidden");
+  document.getElementById("aiSection").style.display = "none";
+
+  showLogin();
+}
+
+async function checkSession() {
+
+  if (!token) {
+    showAuth();
+    return;
+  }
+
+  try {
+
+    const result = await apiRequest("/api/me");
+
+    currentUser = result.user;
+
+    showApplication();
+
+  } catch (error) {
+
+    token = "";
+    currentUser = null;
+
+    localStorage.removeItem("scientific_session");
+
+    showAuth();
+
+  }
+}
+
+/* LOGIN */
+
+document.getElementById("loginForm").addEventListener(
+  "submit",
+  async function(event) {
+
+    event.preventDefault();
+
+    const identifier =
+      document.getElementById("loginIdentifier").value.trim();
+
+    const password =
+      document.getElementById("loginPassword").value;
+
+    const errorBox =
+      document.getElementById("loginError");
+
+    const button =
+      document.getElementById("loginButton");
+
+    errorBox.textContent = "";
+
+    if (!/^\d{4}$/.test(password)) {
+      errorBox.textContent =
+        "Password must contain exactly four digits.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Signing in...";
+
+    try {
+
+      const result = await apiRequest(
+        "/api/login",
+        {
+          identifier,
+          password
+        }
+      );
+
+      token = result.token;
+      currentUser = result.user;
+
+      localStorage.setItem(
+        "scientific_session",
+        token
+      );
+
+      showApplication();
+
+    } catch (error) {
+
+      errorBox.textContent = error.message;
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent = "Login";
+
+    }
+
+  }
+);
+
+/* REGISTRATION */
+
+document.getElementById("registerForm").addEventListener(
+  "submit",
+  async function(event) {
+
+    event.preventDefault();
+
+    const name =
+      document.getElementById("registerName").value.trim();
+
+    const email =
+      document.getElementById("registerEmail").value.trim();
+
+    const phone =
+      document.getElementById("registerPhone").value.trim();
+
+    const password =
+      document.getElementById("registerPassword").value;
+
+    const confirmation =
+      document.getElementById("confirmPassword").value;
+
+    const errorBox =
+      document.getElementById("registerError");
+
+    const button =
+      document.getElementById("registerButton");
+
+    errorBox.textContent = "";
+
+    if (!email && !phone) {
+      errorBox.textContent =
+        "Enter an email address or phone number.";
+      return;
+    }
+
+    if (!/^\d{4}$/.test(password)) {
+      errorBox.textContent =
+        "Password must contain exactly four digits.";
+      return;
+    }
+
+    if (password !== confirmation) {
+      errorBox.textContent =
+        "The passwords do not match.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating account...";
+
+    try {
+
+      const result = await apiRequest(
+        "/api/register",
+        {
+          name,
+          email,
+          phone,
+          password
+        }
+      );
+
+      token = result.token;
+      currentUser = result.user;
+
+      localStorage.setItem(
+        "scientific_session",
+        token
+      );
+
+      showApplication();
+
+    } catch (error) {
+
+      errorBox.textContent = error.message;
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent = "Register";
+
+    }
+
+  }
+);
+
+/* LOGOUT */
+
+async function logout() {
+
+  token = "";
+  currentUser = null;
+
+  localStorage.removeItem("scientific_session");
+
+  attachedContent = null;
+  attachedName = "";
+
+  showAuth();
+
+}
+
+/* SWITCH CALCULATOR AND AI MODE */
+
+function toggleMode() {
+
+  const calculator =
+    document.getElementById("calculatorSection");
+
+  const ai =
+    document.getElementById("aiSection");
+
+  const button =
+    document.getElementById("modeButton");
+
+  if (ai.style.display === "flex") {
+
+    ai.style.display = "none";
+    calculator.classList.remove("hidden");
+
+    button.textContent = "AI Mode";
+
+    document.querySelector(".brand").textContent =
+      "Scientific Calculator";
+
+  } else {
+
+    calculator.classList.add("hidden");
+    ai.style.display = "flex";
+
+    button.textContent = "Calculator";
+
+    document.querySelector(".brand").textContent =
+      "Assistant";
+
+  }
+
+}
+
+/* SCIENTIFIC CALCULATOR */
+
+const display =
+  document.getElementById("display");
+
+const calcResult =
+  document.getElementById("calcResult");
 
 function renderCalc() {
   display.textContent = expression || "0";
 }
 
-function add(v) {
+function add(value) {
+
   const map = {
     "sin(": "Math.sin(",
     "cos(": "Math.cos(",
@@ -563,149 +1113,194 @@ function add(v) {
     "E": "Math.E"
   };
 
-  expression += map[v] || v;
+  expression += map[value] || value;
+
   renderCalc();
+
 }
 
 function clearCalc() {
+
   expression = "";
+
+  calcResult.textContent = "";
+
   renderCalc();
+
 }
 
 function backspace() {
+
   expression = expression.slice(0, -1);
+
   renderCalc();
+
 }
 
 function factorial(n) {
+
   if (
     n < 0 ||
     !Number.isInteger(n) ||
     n > 170
   ) {
-    throw Error("Factorial requires an integer from 0 to 170");
+    throw Error("Invalid factorial");
   }
 
-  let r = 1;
+  let result = 1;
 
   for (let i = 2; i <= n; i++) {
-    r *= i;
+    result *= i;
   }
 
-  return r;
+  return result;
+
 }
 
 function calculate() {
+
   try {
+
+    if (!expression) return;
+
     let code = expression
       .replace(/\^/g, "**")
       .replace(/(\d+(?:\.\d+)?)!/g, "factorial($1)");
 
     if (!/^[0-9+\-*/().,\s!A-Za-z_]*$/.test(code)) {
-      throw Error("Invalid input");
+      throw Error("Invalid expression");
     }
 
-    let result = Function(
+    code = code
+      .replace(/\bPI\b/g, "Math.PI")
+      .replace(/\bE\b/g, "Math.E")
+      .replace(/\b(sin|cos|tan|log10|log|sqrt)\b/g, "Math.$1");
+
+    const result = Function(
       "factorial",
-      "Math",
-      '"use strict";return (' +
-      code
-        .replace(/\bPI\b/g, "Math.PI")
-        .replace(/\bE\b/g, "Math.E")
-        .replace(/\b(sin|cos|tan|log10|log|sqrt)\b/g, "Math.$1") +
-      ')'
-    )(factorial, Math);
+      '"use strict"; return (' + code + ')'
+    )(factorial);
 
     if (!Number.isFinite(result)) {
       throw Error("Undefined result");
     }
 
-    answer = result;
-
     expression = String(
       Number(result.toPrecision(12))
     );
 
+    calcResult.textContent =
+      "Result: " + expression;
+
     renderCalc();
 
-  } catch (e) {
-    display.textContent = "Error";
-    setTimeout(renderCalc, 1200);
+  } catch (error) {
+
+    calcResult.textContent = "Invalid expression";
+
   }
+
 }
 
-function insertPrompt(t) {
-  const q = document.getElementById("question");
-  q.value = t;
-  q.focus();
+/* KEYBOARD SUPPORT */
+
+document.addEventListener("keydown", function(event) {
+
+  if (
+    document.getElementById("authScreen").classList.contains("hidden") &&
+    document.getElementById("calculatorSection").classList.contains("hidden")
+  ) {
+    return;
+  }
+
+  if (
+    event.target.tagName === "INPUT" ||
+    event.target.tagName === "TEXTAREA"
+  ) {
+    return;
+  }
+
+  if (/^[0-9.]$/.test(event.key)) {
+    add(event.key);
+  }
+
+  else if (["+", "-", "*", "/", "(", ")", "^"].includes(event.key)) {
+    add(event.key);
+  }
+
+  else if (event.key === "Enter") {
+    calculate();
+  }
+
+  else if (event.key === "Backspace") {
+    backspace();
+  }
+
+  else if (event.key === "Escape") {
+    clearCalc();
+  }
+
+});
+
+/* AI CHAT */
+
+function insertPrompt(text) {
+
+  const input =
+    document.getElementById("question");
+
+  input.value = text;
+
+  input.focus();
+
 }
 
-/* ADD CHAT MESSAGE AND RENDER MATHEMATICS */
+function setStatus(text) {
+
+  document.getElementById("status").textContent = text;
+
+}
 
 function addMessage(text, role) {
 
-  const d = document.createElement("div");
+  const message = document.createElement("div");
 
-  d.className = "message " + role;
+  message.className = "message " + role;
 
-  // Use textContent to prevent untrusted AI output
-  // from being interpreted as executable HTML.
-  d.textContent = String(text);
+  message.textContent = String(text);
 
-  const chat = document.getElementById("chat");
+  const chat =
+    document.getElementById("chat");
 
-  chat.appendChild(d);
+  chat.appendChild(message);
 
   chat.scrollTop = chat.scrollHeight;
 
-  renderMath(d);
-}
+  renderMath(message);
 
-/* MATHJAX RENDERING */
+}
 
 async function renderMath(element) {
 
   try {
 
-    if (!window.MathJax) {
-      return;
-    }
+    if (!window.MathJax) return;
 
     await window.MathJax.startup.promise;
 
     await window.MathJax.typesetPromise([element]);
 
-    const chat = document.getElementById("chat");
+    const chat =
+      document.getElementById("chat");
 
     chat.scrollTop = chat.scrollHeight;
 
   } catch (error) {
 
-    console.error("MathJax rendering error:", error);
+    console.error("MathJax error:", error);
 
   }
-}
 
-/* REPROCESS MATHEMATICS */
-
-function clearChat() {
-
-  const chat = document.getElementById("chat");
-
-  if (window.MathJax && window.MathJax.typesetClear) {
-    window.MathJax.typesetClear([chat]);
-  }
-
-  chat.innerHTML = "";
-
-  addMessage(
-    "Chat cleared. What would you like to work on?",
-    "assistant"
-  );
-}
-
-function setStatus(s) {
-  document.getElementById("status").textContent = s;
 }
 
 /* IMAGE COMPRESSION */
@@ -751,28 +1346,44 @@ function compressImage(file) {
 
         context.drawImage(image, 0, 0, width, height);
 
-        const compressed = canvas.toDataURL(
-          "image/jpeg",
-          0.75
+        resolve(
+          canvas.toDataURL("image/jpeg", 0.75)
         );
-
-        resolve(compressed);
 
       };
 
-      image.onerror = () => reject(
-        Error("Could not process image")
-      );
+      image.onerror = () =>
+        reject(Error("Could not process image."));
 
       image.src = reader.result;
 
     };
 
-    reader.onerror = () => reject(
-      Error("Could not read image")
-    );
+    reader.onerror = () =>
+      reject(Error("Could not read image."));
 
     reader.readAsDataURL(file);
+
+  });
+
+}
+
+/* LOAD DOCUMENT LIBRARIES */
+
+function loadScript(src) {
+
+  return new Promise((resolve, reject) => {
+
+    const script = document.createElement("script");
+
+    script.src = src;
+
+    script.onload = resolve;
+
+    script.onerror = () =>
+      reject(Error("Could not load document reader."));
+
+    document.head.appendChild(script);
 
   });
 
@@ -782,32 +1393,30 @@ function compressImage(file) {
 
 async function readAttachment(event) {
 
-  const f = event.target.files[0];
+  const file = event.target.files[0];
 
-  if (!f) return;
+  if (!file) return;
 
-  attachedName = f.name;
+  attachedName = file.name;
 
   setStatus("Reading attachment...");
 
   try {
 
-    if (f.type.startsWith("image/")) {
+    if (file.type.startsWith("image/")) {
 
-      if (f.size > 15 * 1024 * 1024) {
-        throw Error("Image is too large. Maximum original image size is 15 MB.");
+      if (file.size > 15 * 1024 * 1024) {
+        throw Error("Image must be smaller than 15 MB.");
       }
-
-      const data = await compressImage(f);
 
       attachedContent = {
         type: "image",
-        data: data
+        data: await compressImage(file)
       };
 
     }
 
-    else if (f.name.toLowerCase().endsWith(".pdf")) {
+    else if (file.name.toLowerCase().endsWith(".pdf")) {
 
       if (!window.pdfjsLib) {
 
@@ -820,20 +1429,18 @@ async function readAttachment(event) {
 
       }
 
-      const buf = await f.arrayBuffer();
-
       const pdf = await pdfjsLib.getDocument({
-        data: buf
+        data: await file.arrayBuffer()
       }).promise;
 
       let text = "";
 
-      const maxPages = Math.min(pdf.numPages, 30);
+      const pages = Math.min(pdf.numPages, 30);
 
-      for (let i = 1; i <= maxPages; i++) {
+      for (let i = 1; i <= pages; i++) {
 
         setStatus(
-          "Extracting PDF text: page " + i + " of " + maxPages
+          "Extracting PDF page " + i + " of " + pages
         );
 
         const page = await pdf.getPage(i);
@@ -841,17 +1448,15 @@ async function readAttachment(event) {
         const content = await page.getTextContent();
 
         text += content.items
-          .map(x => x.str)
+          .map(item => item.str)
           .join(" ") + "\n";
 
       }
 
       if (!text.trim()) {
-
         throw Error(
           "No selectable text found. This may be a scanned PDF."
         );
-
       }
 
       attachedContent = {
@@ -861,7 +1466,7 @@ async function readAttachment(event) {
 
     }
 
-    else if (f.name.toLowerCase().endsWith(".docx")) {
+    else if (file.name.toLowerCase().endsWith(".docx")) {
 
       if (!window.mammoth) {
 
@@ -872,7 +1477,7 @@ async function readAttachment(event) {
       }
 
       const result = await mammoth.extractRawText({
-        arrayBuffer: await f.arrayBuffer()
+        arrayBuffer: await file.arrayBuffer()
       });
 
       attachedContent = {
@@ -886,20 +1491,23 @@ async function readAttachment(event) {
 
       attachedContent = {
         type: "text",
-        text: (await f.text()).slice(0, 45000)
+        text: (await file.text()).slice(0, 45000)
       };
 
     }
 
-    document.getElementById("attachment").innerHTML = "";
+    const preview =
+      document.getElementById("attachment");
 
-    const preview = document.createElement("div");
+    preview.replaceChildren();
 
-    preview.className = "attachment-preview";
+    const box = document.createElement("div");
+
+    box.className = "attachment-preview";
 
     const name = document.createElement("span");
 
-    name.textContent = "📎 " + attachedName;
+    name.textContent = "Attached: " + attachedName;
 
     const remove = document.createElement("button");
 
@@ -907,16 +1515,13 @@ async function readAttachment(event) {
 
     remove.onclick = removeAttachment;
 
-    preview.appendChild(name);
-    preview.appendChild(remove);
+    box.append(name, remove);
 
-    document.getElementById("attachment").appendChild(preview);
+    preview.appendChild(box);
 
     setStatus("Attachment ready.");
 
-  }
-
-  catch(e) {
+  } catch (error) {
 
     attachedContent = null;
     attachedName = "";
@@ -925,7 +1530,7 @@ async function readAttachment(event) {
 
     document.getElementById("attachment").textContent = "";
 
-    setStatus("Could not read file: " + e.message);
+    setStatus("Could not read file: " + error.message);
 
   }
 
@@ -946,123 +1551,102 @@ function removeAttachment() {
 
 }
 
-/* FILE READER HELPERS */
-
-function loadScript(src) {
-
-  return new Promise((resolve, reject) => {
-
-    const s = document.createElement("script");
-
-    s.src = src;
-
-    s.onload = resolve;
-
-    s.onerror = () => reject(
-      Error("Could not load document reader")
-    );
-
-    document.head.appendChild(s);
-
-  });
-
-}
-
-/* SEND QUESTION TO CLOUDFLARE WORKER */
+/* SEND AI QUESTION */
 
 async function sendQuestion() {
 
-  const input = document.getElementById("question");
+  const input =
+    document.getElementById("question");
 
-  const q = input.value.trim();
+  const question = input.value.trim();
 
-  if (!q && !attachedContent) return;
+  if (!question && !attachedContent) return;
 
-  const fullQ = q ||
+  if (!token) {
+    logout();
+    return;
+  }
+
+  const fullQuestion = question ||
     "Please read the attached material and identify and solve the questions in it.";
 
   addMessage(
-    (q || "Please analyse the attachment.") +
-    (attachedName ? "\n[Attachment: " + attachedName + "]" : ""),
+    question ||
+    "Please analyse the attached material.",
     "user"
   );
 
+  if (attachedName) {
+    addMessage(
+      "Attachment: " + attachedName,
+      "user"
+    );
+  }
+
   input.value = "";
 
-  const btn = document.getElementById("sendBtn");
+  const button =
+    document.getElementById("sendBtn");
 
-  btn.disabled = true;
+  button.disabled = true;
 
-  setStatus("Working through the question...");
-
-  const subject = document.getElementById("subject").value;
-
-  const mode = document.getElementById("mode").value;
+  setStatus("Working through your question...");
 
   try {
 
     const payload = {
-      question: fullQ,
-      subject: subject,
-      mode: mode,
+      question: fullQuestion,
+      subject: document.getElementById("subject").value,
+      mode: document.getElementById("mode").value,
       attachment: attachedContent
     };
 
-    const response = await fetch(
-      "https://economics-ai-solver.orwadenzel.workers.dev/",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      }
+    const result = await apiRequest(
+      "/api/ask",
+      payload
     );
 
-    const data = await response.json();
+    addMessage(
+      result.answer || "No answer was returned.",
+      "assistant"
+    );
 
-    if (!response.ok) {
+  } catch (error) {
 
-      throw Error(
-        data.error || "AI request failed"
+    if (error.message.toLowerCase().includes("log in")) {
+
+      logout();
+
+    } else {
+
+      addMessage(
+        "Unable to complete the request.\n\n" +
+        error.message,
+        "assistant"
       );
 
     }
 
-    addMessage(
-      data.answer || "No answer was returned.",
-      "assistant"
-    );
-
-  }
-
-  catch(e) {
-
-    addMessage(
-      "I couldn't reach the AI service.\n\n" +
-      e.message +
-      "\n\nCheck your internet connection and Cloudflare Worker.",
-      "assistant"
-    );
-
-  }
-
-  finally {
+  } finally {
 
     attachedContent = null;
     attachedName = "";
 
     document.getElementById("attachment").textContent = "";
-
     document.getElementById("fileInput").value = "";
 
-    btn.disabled = false;
+    button.disabled = false;
 
     setStatus("");
 
   }
 
 }
+
+/* START APPLICATION */
+
+checkSession();
+
 </script>
 
 </body>
