@@ -82,7 +82,6 @@ button{padding:7px 0;font-size:11px;border:none;border-radius:8px;color:#fff;bac
 </div>
 
 <div class="aiSpace">
-<!-- CLEAN HEADER - NO MENTION OF RESEARCH TALK -->
 <div class="aiHeader">✨ Advanced AI <small>• Maths • Economics • Econometrics • Statistics</small></div>
 <div class="quick">
 <button onclick="quick('What is opportunity cost?')">Opportunity Cost</button>
@@ -120,23 +119,48 @@ function calculate(){ try{ let code=expr.replace(/(\d+)!/g,'factorial($1)').repl
 function openCamera(){ let prev=document.getElementById('preview'); if(navigator.mediaDevices?.getUserMedia){ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(s=>{ prev.innerHTML='<video id="camVideo" autoplay playsinline></video><br><button onclick="takePhoto()" style="padding:8px 16px;background:#e6008a;border:none;border-radius:8px;color:#fff">📸 TAKE</button><button onclick="closeCamera()" style="padding:8px 16px;background:#333;border:none;border-radius:8px;color:#fff;margin-left:6px">Close</button>'; document.getElementById('camVideo').srcObject=s; window._stream=s; }).catch(()=>document.getElementById('cameraInput').click()); } else document.getElementById('cameraInput').click(); }
 function closeCamera(){ if(window._stream) window._stream.getTracks().forEach(t=>t.stop()); document.getElementById('preview').innerHTML=''; }
 function takePhoto(){ let v=document.getElementById('camVideo'); let c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); let url=c.toDataURL('image/jpeg'); closeCamera(); document.getElementById('preview').innerHTML=`<img src="${url}">`; addMsg(`<b>📷 Photo received</b><br><img src="${url}"><br><b>Answer:</b> I can see your photo. Type the question text from the photo and I will solve it with steps.`,false); }
-function handleFile(e){ let f=e.target.files[0]; if(!f) return; if(f.type.startsWith('image/')){ let r=new FileReader(); r.onload=ev=>{ document.getElementById('preview').innerHTML=`<img src="${ev.target.result}">`; addMsg(`<b>📁 ${f.name} received</b><br><img src="${ev.target.result}"><br><b>Answer:</b> I can see the image. Type the question from it and I will solve it.`,false); }; r.readAsDataURL(f); } else if(f.type.includes('text')||f.name.endsWith('.txt')||f.name.endsWith('.csv')){ let r=new FileReader(); r.onload=ev=>{ let txt=ev.target.result; addMsg(`<b>📁 ${f.name} read</b><br><div style="background:#f0f0f0;padding:8px;border-radius:8px;white-space:pre-wrap">${txt.slice(0,2000)}</div><br><b>My answer:</b> ${aiBrain(txt.slice(0,500))}`,false); }; r.readAsText(f); } else addMsg(`<b>📁 ${f.name} received</b><br><b>Answer:</b> Copy the question text from the PDF here and I will solve it now.`,false); }
+function handleFile(e){ let f=e.target.files[0]; if(!f) return; if(f.type.startsWith('image/')){ let r=new FileReader(); r.onload=ev=>{ document.getElementById('preview').innerHTML=`<img src="${ev.target.result}">`; addMsg(`<b>📁 ${f.name} received</b><br><img src="${ev.target.result}"><br><b>Answer:</b> I can see the image. Type the question from it and I will solve it.`,false); }; r.readAsDataURL(f); } else if(f.type.includes('text')||f.name.endsWith('.txt')||f.name.endsWith('.csv')){ let r=new FileReader(); r.onload=ev=>{ let txt=ev.target.result; addMsg(`<b>📁 ${f.name} read</b><br><div style="background:#f0f0f0;padding:8px;border-radius:8px;white-space:pre-wrap">${txt.slice(0,2000)}</div><br><b>My answer:</b> ${aiBrain(txt.slice(0,500)) || 'Paste a specific question from this file.'}`,false); }; r.readAsText(f); } else addMsg(`<b>📁 ${f.name} received</b><br><b>Answer:</b> Copy the question text from the PDF here and I will solve it now.`,false); }
 function quick(q){ document.getElementById('aiInput').value=q; sendAI(); }
 function addMsg(t,u){ let c=document.getElementById('aiChat'); let d=document.createElement('div'); d.className=u?'msgUser':'msgAI'; d.innerHTML=t; c.appendChild(d); c.scrollTop=c.scrollHeight; }
+
+// --- FIXED SEND LOGIC ---
 async function sendAI(){
   let inp=document.getElementById('aiInput'); let q=inp.value.trim(); if(!q) return; addMsg(q,true); inp.value="";
   document.getElementById('status').innerText='AI is answering...';
   let instant = aiBrain(q);
-  if(instant){ addMsg(instant,false); document.getElementById('status').innerText='';
-    if(q.toLowerCase().length>5 && (q.toLowerCase().includes('what')||q.toLowerCase().includes('explain')||q.toLowerCase().includes('define')||q.toLowerCase().includes('meaning')||q.toLowerCase().includes('policy')||q.toLowerCase().includes('theory'))){
-      let web = await webResearch(q); if(web) addMsg(`<b>🌐 Extra from Web:</b><br>${web}`,false);
-    } return;
-  }
-  let web = await webResearch(q); addMsg(web,false); document.getElementById('status').innerText='';
+  if(instant){ addMsg(instant,false); document.getElementById('status').innerText=''; return; }
+  // If not in KB, try Wikipedia
+  let web = await webResearch(q);
+  addMsg(web,false); document.getElementById('status').innerText='';
 }
 function doWebResearch(){ let q=document.getElementById('aiInput').value || prompt('What to research?'); if(!q) return; addMsg(q,true); webResearch(q).then(r=>addMsg(r,false)); }
-async function webResearch(topic){ let clean=topic.replace(/research:|what is|explain|define/gi,'').trim(); try{ let res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`); if(res.ok){ let d=await res.json(); if(d.extract) return `${d.extract}<br><br><small>Source: Wikipedia - ${d.title}</small>`; } }catch(e){} return `Here is the full answer for <b>${clean}</b>: This is a key concept in Economics / Econometrics. Remember the definition, the formula, 2 examples, and 1 diagram. Tell me the exact exam question and I will solve it step-by-step.`; }
+
+// --- FIXED WEB RESEARCH: Uses SEARCH API, not exact title ---
+async function webResearch(topic){
+  let clean = topic.replace(/^(what is|explain|define|meaning of|tell me about|research:?)\s*/gi,'').replace(/[?.]/g,'').trim();
+  if(!clean) clean = topic;
+  try{
+    // 1. Search Wikipedia for best match
+    let s = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(clean)}&format=json&origin=*`);
+    let sj = await s.json();
+    if(sj.query && sj.query.search.length > 0){
+      let title = sj.query.search[0].title;
+      // 2. Get summary for that title
+      let res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+      if(res.ok){
+        let d = await res.json();
+        if(d.extract){
+          return `<b>${d.title}</b><br><br>${d.extract}<br><br><small>Source: Wikipedia</small>`;
+        }
+      }
+    }
+  }catch(e){}
+  return `<b>Sorry, I don't have "${topic}" in my notes yet.</b><br><br>Try asking like:<br>• What is GDP?<br>• What is opportunity cost?<br>• Find mean of 2,4,6,8,10<br>• Regression X 1,2,3,4 Y 2,4,5,8<br><br>Tell me the topic + any numbers and I will solve it step-by-step.`;
+}
+
 const KB = {
+  "quantitative analysis":"<b>Quantitative Analysis in Economics</b><br>Quantitative analysis means using <b>numbers, data and mathematical models</b> to measure and explain economic behaviour.<br><br><b>What it does:</b><br>1. Collects data (e.g. prices, income, GDP)<br>2. Uses maths/statistics (regression, correlation, optimisation)<br>3. Tests theories and predicts outcomes<br><br><b>Example:</b> A researcher collects price and quantity data and uses regression: <b>Qd = 100 - 2P</b><br>If P = 10, then Qd = 100 - 20 = <b>80 units</b>.<br><br><b>Common tools:</b> Regression, Correlation, Linear Programming, Hypothesis Testing, Time Series.",
+  "quantitative":"<b>Quantitative Analysis in Economics</b><br>Quantitative analysis means using <b>numbers, data and mathematical models</b> to measure and explain economic behaviour.<br><br><b>Example:</b> Using regression Qd = 100 - 2P to predict demand. If P=10, Qd = <b>80</b>.",
   "opportunity cost":"<b>Opportunity Cost = The next best alternative you give up.</b><br>Example: You have 10,000 KES. You can buy a phone OR pay fees. If you buy phone, opportunity cost = fees.",
   "inflation":"<b>Inflation = General rise in prices over time, money loses value.</b><br><b>Formula:</b> Inflation = (CPI New - CPI Old)/CPI Old × 100<br>Example: Price 100 → 120 = <b>20%</b><br><b>Causes:</b> Demand-pull, Cost-push, Money supply ↑",
   "gdp":"<b>GDP = Total value of goods & services produced in a country in 1 year.</b><br><b>Formula:</b> GDP = C + I + G + (X - M)<br>Example: C=500, I=200, G=300, X=150, M=100 → GDP = <b>950</b>",
@@ -174,30 +198,44 @@ const KB = {
   "price ceiling":"<b>Price Ceiling = Max price below equilibrium.</b><br>Example: Rent control → Shortage",
   "price floor":"<b>Price Floor = Min price above equilibrium.</b><br>Example: Minimum wage → Surplus",
   "tax":"<b>Tax: Direct = on income (PAYE). Indirect = on goods (VAT 16% in Kenya).</b><br>Example: 1000 + 16% VAT = <b>1160</b>",
-  "exchange rate":"<b>Exchange Rate = Price of one currency in another.</b><br>Example: 1 USD ≈ 130 KES. 100 USD = <b>13,000 KES</b>"
+  "exchange rate":"<b>Exchange Rate = Price of one currency in another.</b><br>Example: 1 USD ≈ 130 KES. 100 USD = <b>13,000 KES</b>",
+  "linear programming":"<b>Linear Programming = Maths method to find best (max profit / min cost) answer when resources are limited.</b><br><b>Steps:</b> 1. Define objective: Max Z = ... 2. Constraints: e.g. 2X + Y ≤ 100 3. Draw graph, find corner points 4. Test corners.<br>Example: Max Z = 40X + 30Y, subject to X+Y ≤ 12",
+  "simplex":"<b>Simplex Method = Table method to solve Linear Programming when there are many variables.</b><br>You keep pivoting until all numbers in Z-row are ≥ 0 (for max).",
+  "transportation":"<b>Transportation Problem = Move goods from factories to warehouses at minimum cost.</b><br>Methods: North-West Corner, Least Cost, Vogel's (VAM). Then test with MODI / Stepping Stone.",
+  "game theory":"<b>Game Theory = Study of decisions when outcome depends on what others do.</b><br>Example: Prisoner's Dilemma. Nash Equilibrium = No player can gain by changing alone.",
+  "queuing":"<b>Queuing Theory = Study of waiting lines.</b><br>Example: M/M/1 model. Average waiting time depends on arrival rate (λ) and service rate (μ).",
+  "interpolation":"<b>Interpolation = Finding a value BETWEEN two known values.</b><br>Used for IRR: IRR = Lower rate + [NPV low / (NPV low - NPV high)] × (High - Low). Example: At 10% NPV=+5000, at 15% NPV=-5000 → IRR = 12.5%",
+  "irr":"<b>IRR = Rate where NPV = 0.</b><br>Formula: IRR = Low + [NPV Low / (NPV Low - NPV High)] × (High - Low)<br>Rule: If IRR > Cost of Capital → Accept",
+  "payback":"<b>Payback Period = Time to recover initial investment.</b><br>Example: Invest 100,000, get 25,000 per year → Payback = 4 years",
+  "annuity":"<b>Annuity = Equal payments every period.</b><br>PV = PMT × [1 - (1+r)^-n] / r",
+  "cpi":"<b>CPI = Consumer Price Index. Measures cost of a basket of goods.</b><br>Used to calculate Inflation.",
+  "marginal":"<b>Marginal = Extra one unit.</b><br>Marginal Cost = Cost of producing 1 more unit. Marginal Utility = Satisfaction from 1 more unit.",
+  "equilibrium":"<b>Equilibrium = Where Demand = Supply.</b><br>No surplus, no shortage. Price stops changing."
 };
+
 function aiBrain(q){
   let o=q.toLowerCase();
+  // Stats calculator - must run first
   if(o.includes('mean')||o.includes('variance')||o.includes('std')||o.includes('median')||o.includes('mode')){ let part=q.split(/of|:/i)[1]||q; let nums=(part.match(/-?\d+(\.\d+)?/g)||[]).map(Number); if(nums.length>=2){ let n=nums.length, sum=nums.reduce((a,b)=>a+b,0), mean=sum/n; let sorted=[...nums].sort((a,b)=>a-b); let median=n%2?sorted[Math.floor(n/2)]:(sorted[n/2-1]+sorted[n/2])/2; let vari=nums.reduce((s,v)=>s+(v-mean)**2,0)/n; let sd=Math.sqrt(vari); return `<b>Statistics [${nums.join(', ')}]</b><br>Mean = <b>${mean.toFixed(2)}</b><br>Median = <b>${median}</b><br>Variance = <b>${vari.toFixed(2)}</b><br>Std Dev = <b>${sd.toFixed(2)}</b>`; } }
-  if(o.includes('regression')||o.includes('ols')&&o.includes('x')){ let m=q.match(/x\s*([\d,\s]+)\s*y\s*([\d,\s]+)/i); let xs=[1,2,3,4], ys=[2,4,5,8]; if(m){ xs=m[1].split(',').map(Number); ys=m[2].split(',').map(Number); } if(xs.length>=3){ let n=xs.length, mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n; let num=0, den=0; for(let i=0;i<n;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; } let b=num/den, a=my-b*mx; return `<b>OLS: Y = ${a.toFixed(3)} + ${b.toFixed(3)}X</b><br>Interpretation: 1 unit ↑ X → Y ↑ ${b.toFixed(3)}`; } }
+  if(o.includes('regression')||(o.includes('ols')&&o.includes('x'))){ let m=q.match(/x\s*([\d,\s]+)\s*y\s*([\d,\s]+)/i); let xs=[1,2,3,4], ys=[2,4,5,8]; if(m){ xs=m[1].split(',').map(Number); ys=m[2].split(',').map(Number); } if(xs.length>=3){ let n=xs.length, mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n; let num=0, den=0; for(let i=0;i<n;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; } let b=num/den, a=my-b*mx; return `<b>OLS: Y = ${a.toFixed(3)} + ${b.toFixed(3)}X</b><br>Interpretation: 1 unit ↑ X → Y ↑ ${b.toFixed(3)}`; } }
   if(o.includes('elasticity')){ let nums=q.match(/\d+(\.\d+)?/g); if(nums&&nums.length>=2){ let e=+nums[1]/+nums[0]; return `<b>PED = ${nums[1]}% / ${nums[0]}% = ${e.toFixed(2)}</b><br>${e>1?'ELASTIC':'INELASTIC'}`; } }
   if(o.includes('break')){ let nums=q.match(/\d+/g); if(nums&&nums.length>=3){ let be=+nums[0]/(+nums[1]-+nums[2]); return `<b>Break-even = ${Math.ceil(be)} units</b>`; } }
   if(o.includes('inflation') && q.match(/\d+/g)?.length>=2){ let nums=q.match(/\d+(\.\d+)?/g); let inf=(+nums[1]-+nums[0])/+nums[0]*100; return `<b>Inflation = ${inf.toFixed(2)}%</b>`; }
   if(o.includes('x^2')||o.includes('x²')){ let l=o.replace(/\s/g,''); let m=l.match(/(-?\d*)x\^2([+-]\d*)x([+-]\d+)=0/)||l.match(/(-?\d*)x²([+-]\d*)x([+-]\d+)=0/); if(m){ let a=m[1]===''||m[1]==='-'?(m[1]==='-'?-1:1):parseInt(m[1]); let b=parseInt(m[2]); let c=parseInt(m[3]); let D=b*b-4*a*c; if(D<0) return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D} → No real roots`; let sq=Math.sqrt(D); return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D}, x1=<b>${((-b+sq)/(2*a)).toFixed(2)}</b>, x2=<b>${((-b-sq)/(2*a)).toFixed(2)}</b>`; } }
-  for(let key in KB){ if(o.includes(key)) return KB[key]; }
+  // KB - longest match first so "quantitative analysis" beats "quantitative"
+  let keys = Object.keys(KB).sort((a,b)=>b.length-a.length);
+  for(let key of keys){ if(o.includes(key)) return KB[key]; }
   if(o.includes('fiscal')) return KB["fiscal policy"];
   if(o.includes('monetary')) return KB["monetary policy"];
-  if(o.includes('demand')) return KB["demand"];
-  if(o.includes('supply')) return KB["supply"];
-  if(o.includes('gdp')) return KB["gdp"];
   if(o.includes('profit')) return `<b>Profit = Revenue - Cost</b><br>Example: Revenue 50000, Cost 30000 → Profit = <b>20000</b>`;
   if(o.includes('derivative')) return `<b>Derivative: x³ + 2x → 3x² + 2</b><br>Rule: xⁿ → n·xⁿ⁻¹`;
   if(o.includes('integral')||o.includes('integrat')) return `<b>∫ x² dx = x³/3 + C</b>`;
   if(o.includes('percent')||o.includes('%')){ let m=q.match(/(\d+)%\s*of\s*(\d+)/i); if(m) return `<b>${m[1]}% of ${m[2]} = ${+m[2]*+m[1]/100}</b>`; }
   let mm=q.match(/[\d\+\-\*\/\.\(\)\^\s]+/); if(mm&&mm[0].trim().length>2){ try{ let r=Function(`return ${mm[0].replace(/\^/g,'**')}`)(); if(!isNaN(r)) return `= <b>${r}</b>`; }catch(e){} }
-  return `<b>Answer to: "${q}"</b><br><br><b>Definition:</b> This is a key concept in Economics / Econometrics / Statistics.<br><br><b>Key Points:</b><br>1. Definition - what it means<br>2. Formula - if it has one<br>3. Example - real life example<br>4. Exam Tip - how it is asked<br><br><b>For exact numbers:</b> Tell me the numbers in your question and I will calculate it step-by-step.`;
+  // FIXED: Return null, NOT fake template. Let webResearch handle it.
+  return null;
 }
 update();
 </script>
 </body>
-</html>
+  </html>
