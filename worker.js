@@ -1,4 +1,4 @@
-
+// Economics AI Solver - Updated Worker
 const SYSTEM_PROMPT = `
 You are an expert university-level Economics, Econometrics and Quantitative Methods tutor.
 
