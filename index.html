@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7057e8">
+<title>Economics AI Solver</title>
+<style>
+:root{--bg:#11131a;--panel:#1b1e29;--purple:#7057e8;--text:#f5f5fa;--muted:#aeb2c2}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{min-height:100dvh}.app{max-width:900px;margin:auto;min-height:100dvh;padding:10px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px}
+h1{font-size:18px;margin:0}.tag{font-size:11px;color:#c9c0ff}
+.panel{background:var(--panel);border:1px solid #303445;border-radius:14px;padding:10px}
+.calc-display{background:#0b0d12;border-radius:9px;padding:12px;text-align:right;font-size:23px;min-height:48px;overflow-wrap:anywhere;margin-bottom:8px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:8px;padding:10px 5px;background:#343849;color:white;cursor:pointer}
+button:active{filter:brightness(1.25)}.num{background:#292d3a}.op,.equal{background:#ed941d}.clear{background:#c63c48}.sci{font-size:12px}
+.section-title{font-weight:bold;font-size:14px;margin:0 0 8px}
+.ai-panel{flex:1;min-height:440px;display:flex;flex-direction:column;gap:8px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+select{width:100%;background:#10131c;color:white;border:1px solid #41475b;border-radius:8px;padding:10px;min-width:0}
+.chat{flex:1;min-height:260px;overflow-y:auto;background:#11141d;border:1px solid #34394b;border-radius:10px;padding:10px;line-height:1.55}
+.message{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;padding:10px;margin:7px 0;font-size:14px}
+.user{background:#5540bb;margin-left:12%}.assistant{background:#252a38;border-left:3px solid #8a79ff;margin-right:4%}
+.row{display:flex;gap:7px}.row input[type=text]{flex:1;min-width:0}
+input[type=text]{background:#10131c;color:white;border:1px solid #41475b;border-radius:10px;padding:12px}
+.send{background:var(--purple);font-weight:bold;padding:0 17px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{font-size:12px;background:#30364a}
+.file-label{display:inline-block;padding:10px 12px;border-radius:8px;background:#245e48;font-size:12px;cursor:pointer}
+#fileInput{display:none}.status{font-size:12px;color:#ffc46b;min-height:16px}
+.hint{font-size:11px;color:var(--muted);line-height:1.4}
+@media(min-width:700px){.app{padding:18px}.calc-panel{max-width:520px;width:100%;margin:auto}.ai-panel{min-height:520px}.controls{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><h1>📘 Economics AI Solver</h1><div class="tag">Economics • Econometrics • Quantitative Methods</div></div><button onclick="clearChat()">Clear chat</button></header>
+
+<section class="panel calc-panel">
+ <div class="section-title">Scientific calculator</div>
+ <div id="display" class="calc-display">0</div>
+ <div class="keys">
+  <button class="sci" onclick="add('sin(')">sin</button><button class="sci" onclick="add('cos(')">cos</button><button class="sci" onclick="add('tan(')">tan</button><button class="sci" onclick="add('log10(')">log</button><button class="sci" onclick="add('log(')">ln</button><button class="sci" onclick="add('sqrt(')">√</button>
+  <button onclick="add('(')">(</button><button onclick="add(')')">)</button><button onclick="add('^')">xʸ</button><button onclick="add('!')">n!</button><button onclick="add('PI')">π</button><button onclick="add('E')">e</button>
+  <button class="clear" onclick="clearCalc()">C</button><button onclick="backspace()">⌫</button><button class="num" onclick="add('7')">7</button><button class="num" onclick="add('8')">8</button><button class="num" onclick="add('9')">9</button><button class="op" onclick="add('/')">÷</button>
+  <button class="num" onclick="add('4')">4</button><button class="num" onclick="add('5')">5</button><button class="num" onclick="add('6')">6</button><button class="op" onclick="add('*')">×</button><button class="op" onclick="add('-')">−</button><button class="op" onclick="add('+')">+</button>
+  <button class="num" onclick="add('1')">1</button><button class="num" onclick="add('2')">2</button><button class="num" onclick="add('3')">3</button><button class="num" onclick="add('0')">0</button><button class="num" onclick="add('.')">.</button><button class="equal" onclick="calculate()">=</button>
+ </div>
+</section>
+
+<section class="panel ai-panel">
+ <div class="section-title">Ask the AI tutor</div>
+ <div class="controls">
+  <select id="subject">
+   <option value="Auto-detect">Auto-detect subject</option>
+   <option>Economics</option><option>Econometrics</option><option>Advanced Microeconomics</option>
+   <option>Money and Banking</option><option>Quantitative Methods</option><option>Transport Economics</option><option>Demographic Economics</option>
+  </select>
+  <select id="mode">
+   <option value="Step-by-step solution">Step-by-step solution</option>
+   <option value="University examination answer">University examination answer</option>
+   <option value="Explain concept simply">Explain concept simply</option>
+   <option value="Show formulas and calculations">Show formulas and calculations</option>
+   <option value="Academic research with sources">Academic research with sources</option>
+  </select>
+ </div>
+ <div class="actions">
+  <button onclick="insertPrompt('Solve this question step by step and show all workings: ')">🧮 Solve a calculation</button>
+  <button onclick="insertPrompt('Write a well-structured 10-mark university answer on: ')">📝 10-mark answer</button>
+  <button onclick="insertPrompt('Explain the theory, assumptions, diagram description and limitations of: ')">📚 Explain theory</button>
+  <label class="file-label" for="fileInput">📎 Attach image / PDF / DOCX / TXT</label>
+  <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.csv,.docx" onchange="readAttachment(event)">
+ </div>
+ <div id="chat" class="chat"><div class="message assistant">Hello! Ask a question from any of the seven subjects. I can explain concepts, solve numerical questions, interpret econometric output, and structure university examination answers. Attach a clear photo or supported document if your question is on paper.</div></div>
+ <div id="attachment" class="hint"></div>
+ <div class="row"><input id="question" type="text" placeholder="Type your economics or maths question..." onkeydown="if(event.key==='Enter')sendQuestion()"><button class="send" id="sendBtn" onclick="sendQuestion()">Send ➤</button></div>
+ <div id="status" class="status"></div>
+ <div class="hint">Requires an internet connection and a configured AI endpoint. Do not put API keys in this HTML file. The Cloudflare Worker setup guide is included in the download.</div>
+</section>
+</div>
+
+<script>
+let expression="", answer=0, attachedContent=null, attachedName="";
+const display=document.getElementById("display");
+function renderCalc(){display.textContent=expression||"0"}
+function add(v){const map={"sin(":"Math.sin(","cos(":"Math.cos(","tan(":"Math.tan(","log10(":"Math.log10(","log(":"Math.log(","sqrt(":"Math.sqrt(","PI":"Math.PI","E":"Math.E"};expression+=map[v]||v;renderCalc()}
+function clearCalc(){expression="";renderCalc()}
+function backspace(){expression=expression.slice(0,-1);renderCalc()}
+function factorial(n){if(n<0||!Number.isInteger(n)||n>170)throw Error("Factorial requires an integer from 0 to 170");let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function calculate(){try{let code=expression.replace(/\^/g,"**").replace(/(\d+(?:\.\d+)?)!/g,"factorial($1)");if(!/^[0-9+\-*/().,\s!A-Za-z_]*$/.test(code))throw Error("Invalid input");let result=Function("factorial","Math",'"use strict";return ('+code.replace(/\bPI\b/g,"Math.PI").replace(/\bE\b/g,"Math.E").replace(/\b(sin|cos|tan|log10|log|sqrt)\b/g,"Math.$1")+')')(factorial,Math);if(!Number.isFinite(result))throw Error("Undefined result");answer=result;expression=String(Number(result.toPrecision(12)));renderCalc()}catch(e){display.textContent="Error";setTimeout(renderCalc,1200)}}
+function insertPrompt(t){const q=document.getElementById("question");q.value=t;q.focus()}
+function addMessage(text,role){const d=document.createElement("div");d.className="message "+role;d.textContent=text;const chat=document.getElementById("chat");chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function clearChat(){document.getElementById("chat").innerHTML="";addMessage("Chat cleared. What would you like to work on?","assistant")}
+function setStatus(s){document.getElementById("status").textContent=s}
+async function readAttachment(event){
+ const f=event.target.files[0];if(!f)return;attachedName=f.name;setStatus("Reading attachment...");
+ try{
+  if(f.type.startsWith("image/")){
+   const data=await fileToDataURL(f);attachedContent={type:"image",data};
+  }else if(f.name.toLowerCase().endsWith(".pdf")){
+   if(!window.pdfjsLib){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}
+   const buf=await f.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise;let text="";
+   for(let i=1;i<=Math.min(pdf.numPages,30);i++){const page=await pdf.getPage(i),content=await page.getTextContent();text+=content.items.map(x=>x.str).join(" ")+"\n"}
+   attachedContent={type:"text",text:text.slice(0,45000)};
+  }else if(f.name.toLowerCase().endsWith(".docx")){
+   if(!window.mammoth)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js");
+   const result=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});attachedContent={type:"text",text:result.value.slice(0,45000)};
+  }else{attachedContent={type:"text",text:(await f.text()).slice(0,45000)}}
+  document.getElementById("attachment").textContent="Attached: "+attachedName+" (included with your next question).";
+  setStatus("Attachment ready.");
+ }catch(e){attachedContent=null;setStatus("Could not read file: "+e.message)}
+}
+function fileToDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(Error("Could not load document reader"));document.head.appendChild(s)})}
+async function sendQuestion(){
+ const input=document.getElementById("question"),q=input.value.trim();if(!q&&!attachedContent)return;
+ const fullQ=q||"Please read the attached material and identify and solve the questions in it.";
+ addMessage((q||"Please analyse the attachment.")+(attachedName?"\n[Attachment: "+attachedName+"]":""),"user");
+ input.value="";const btn=document.getElementById("sendBtn");btn.disabled=true;setStatus("Working through the question...");
+ const subject=document.getElementById("subject").value,mode=document.getElementById("mode").value;
+ try{
+  const payload={question:fullQ,subject,mode,attachment:attachedContent};
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const data=await response.json();if(!response.ok)throw Error(data.error||"AI request failed");
+  addMessage(data.answer||"No answer was returned.","assistant");
+ }catch(e){addMessage("I couldn't reach the AI service.\n\n"+e.message+"\n\nCheck that your Worker is deployed and connected to this website. The AI service needs internet access.","assistant")}
+ finally{attachedContent=null;attachedName="";document.getElementById("attachment").textContent="";document.getElementById("fileInput").value="";btn.disabled=false;setStatus("")}
+}
+</script>
+</body>
+</html>
