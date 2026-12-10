@@ -1,10 +1,20 @@
+
 {
   "name": "economics-ai-solver",
   "main": "worker.js",
   "compatibility_date": "2026-12-10",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "7b53a1ed-8123-4348-9da9-18e92860a3ea"
+    }
+  ],
   "vars": {
     "AI_MODEL": "openai/gpt-4o-mini",
     "ALLOWED_ORIGIN": "https://ptalc1.github.io",
-    "SITE_URL": "https://ptalc1.github.io/scientificai-calc/"
+    "SITE_URL": "https://ptalc1.github.io/scientificai-calc/",
+    "ADMIN_EMAILS": "orwadenzel@gmail.com,orwadenzel1@gmail.com",
+    "ADMIN_PHONES": "0717246682,0769959421"
   }
 }
+
