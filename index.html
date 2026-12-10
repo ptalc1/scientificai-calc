@@ -261,6 +261,7 @@ header {
   display: flex;
   gap: 7px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .actions button {
@@ -275,9 +276,15 @@ header {
   background: #245e48;
   font-size: 12px;
   cursor: pointer;
+  color: white;
 }
 
-#fileInput {
+.camera-label {
+  background: #7057e8;
+}
+
+#fileInput,
+#cameraInput {
   display: none;
 }
 
@@ -306,11 +313,21 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 9px;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px;
   background: #202637;
   border-radius: 8px;
   font-size: 12px;
+}
+
+.attachment-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+  border-radius: 9px;
+  margin-top: 10px;
 }
 
 .attachment-preview button {
@@ -430,6 +447,14 @@ header {
     padding: 9px 7px;
     font-size: 11px;
   }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .file-label {
+    text-align: center;
+  }
 }
 </style>
 </head>
@@ -463,8 +488,6 @@ header {
     <div class="auth-subtitle" id="authSubtitle">
       Sign in to continue.
     </div>
-
-    <!-- LOGIN -->
 
     <form id="loginForm" class="auth-form">
 
@@ -510,8 +533,6 @@ header {
       </button>
 
     </form>
-
-    <!-- REGISTRATION -->
 
     <form id="registerForm" class="auth-form hidden">
 
@@ -699,8 +720,24 @@ header {
       Explain theory
     </button>
 
+    <!-- TAKE PHOTO USING PHONE CAMERA -->
+
+    <label class="file-label camera-label" for="cameraInput">
+      📷 Take Photo
+    </label>
+
+    <input
+      id="cameraInput"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      onchange="readAttachment(event)"
+    >
+
+    <!-- CHOOSE IMAGE OR DOCUMENT -->
+
     <label class="file-label" for="fileInput">
-      Attach image / PDF / DOCX / TXT
+      🖼️ Choose Image / Document
     </label>
 
     <input
@@ -722,8 +759,8 @@ header {
       Quantitative Methods, Transport Economics
       and Demographic Economics.
 
-      You can also upload examination questions
-      and documents for analysis.
+      You can also take pictures of examination questions
+      or upload documents for analysis.
     </div>
 
   </div>
@@ -754,6 +791,7 @@ header {
 </div>
 
 <script>
+
 /* CONFIGURATION */
 
 const API_URL =
@@ -1046,6 +1084,10 @@ async function logout() {
 
   attachedContent = null;
   attachedName = "";
+
+  document.getElementById("attachment").replaceChildren();
+  document.getElementById("fileInput").value = "";
+  document.getElementById("cameraInput").value = "";
 
   showAuth();
 
@@ -1389,7 +1431,7 @@ function loadScript(src) {
 
 }
 
-/* READ ATTACHMENTS */
+/* READ ATTACHMENTS AND CAMERA PHOTOS */
 
 async function readAttachment(event) {
 
@@ -1496,26 +1538,39 @@ async function readAttachment(event) {
 
     }
 
-    const preview =
-      document.getElementById("attachment");
+    /* DISPLAY ATTACHMENT PREVIEW */
+
+    const preview = document.getElementById("attachment");
 
     preview.replaceChildren();
 
     const box = document.createElement("div");
-
     box.className = "attachment-preview";
 
-    const name = document.createElement("span");
+    const details = document.createElement("div");
 
+    const name = document.createElement("div");
     name.textContent = "Attached: " + attachedName;
+
+    details.appendChild(name);
+
+    if (attachedContent.type === "image") {
+
+      const img = document.createElement("img");
+
+      img.src = attachedContent.data;
+      img.alt = "Photo preview";
+
+      details.appendChild(img);
+
+    }
 
     const remove = document.createElement("button");
 
-    remove.textContent = "Remove";
-
+    remove.textContent = "Remove Photo";
     remove.onclick = removeAttachment;
 
-    box.append(name, remove);
+    box.append(details, remove);
 
     preview.appendChild(box);
 
@@ -1527,8 +1582,9 @@ async function readAttachment(event) {
     attachedName = "";
 
     document.getElementById("fileInput").value = "";
+    document.getElementById("cameraInput").value = "";
 
-    document.getElementById("attachment").textContent = "";
+    document.getElementById("attachment").replaceChildren();
 
     setStatus("Could not read file: " + error.message);
 
@@ -1544,8 +1600,9 @@ function removeAttachment() {
   attachedName = "";
 
   document.getElementById("fileInput").value = "";
+  document.getElementById("cameraInput").value = "";
 
-  document.getElementById("attachment").textContent = "";
+  document.getElementById("attachment").replaceChildren();
 
   setStatus("Attachment removed.");
 
@@ -1632,8 +1689,10 @@ async function sendQuestion() {
     attachedContent = null;
     attachedName = "";
 
-    document.getElementById("attachment").textContent = "";
+    document.getElementById("attachment").replaceChildren();
+
     document.getElementById("fileInput").value = "";
+    document.getElementById("cameraInput").value = "";
 
     button.disabled = false;
 
