@@ -3,6 +3,11 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Calculator + AI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7b5cff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 html,body{height:100%;height:100dvh;overflow:hidden;background:#1a1a1a}
@@ -122,30 +127,24 @@ function takePhoto(){ let v=document.getElementById('camVideo'); let c=document.
 function handleFile(e){ let f=e.target.files[0]; if(!f) return; if(f.type.startsWith('image/')){ let r=new FileReader(); r.onload=ev=>{ document.getElementById('preview').innerHTML=`<img src="${ev.target.result}">`; addMsg(`<b>📁 ${f.name} received</b><br><img src="${ev.target.result}"><br><b>Answer:</b> I can see the image. Type the question from it and I will solve it.`,false); }; r.readAsDataURL(f); } else if(f.type.includes('text')||f.name.endsWith('.txt')||f.name.endsWith('.csv')){ let r=new FileReader(); r.onload=ev=>{ let txt=ev.target.result; addMsg(`<b>📁 ${f.name} read</b><br><div style="background:#f0f0f0;padding:8px;border-radius:8px;white-space:pre-wrap">${txt.slice(0,2000)}</div><br><b>My answer:</b> ${aiBrain(txt.slice(0,500)) || 'Paste a specific question from this file.'}`,false); }; r.readAsText(f); } else addMsg(`<b>📁 ${f.name} received</b><br><b>Answer:</b> Copy the question text from the PDF here and I will solve it now.`,false); }
 function quick(q){ document.getElementById('aiInput').value=q; sendAI(); }
 function addMsg(t,u){ let c=document.getElementById('aiChat'); let d=document.createElement('div'); d.className=u?'msgUser':'msgAI'; d.innerHTML=t; c.appendChild(d); c.scrollTop=c.scrollHeight; }
-
-// --- FIXED SEND LOGIC ---
 async function sendAI(){
   let inp=document.getElementById('aiInput'); let q=inp.value.trim(); if(!q) return; addMsg(q,true); inp.value="";
   document.getElementById('status').innerText='AI is answering...';
   let instant = aiBrain(q);
   if(instant){ addMsg(instant,false); document.getElementById('status').innerText=''; return; }
-  // If not in KB, try Wikipedia
+  if(!navigator.onLine){ addMsg(`<b>📴 You are offline.</b><br>Wikipedia Research needs internet. But I can still answer all saved topics like GDP, Opportunity Cost, Regression, Mean, etc. Try one of those.`,false); document.getElementById('status').innerText=''; return; }
   let web = await webResearch(q);
   addMsg(web,false); document.getElementById('status').innerText='';
 }
 function doWebResearch(){ let q=document.getElementById('aiInput').value || prompt('What to research?'); if(!q) return; addMsg(q,true); webResearch(q).then(r=>addMsg(r,false)); }
-
-// --- FIXED WEB RESEARCH: Uses SEARCH API, not exact title ---
 async function webResearch(topic){
   let clean = topic.replace(/^(what is|explain|define|meaning of|tell me about|research:?)\s*/gi,'').replace(/[?.]/g,'').trim();
   if(!clean) clean = topic;
   try{
-    // 1. Search Wikipedia for best match
     let s = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(clean)}&format=json&origin=*`);
     let sj = await s.json();
     if(sj.query && sj.query.search.length > 0){
       let title = sj.query.search[0].title;
-      // 2. Get summary for that title
       let res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
       if(res.ok){
         let d = await res.json();
@@ -157,7 +156,6 @@ async function webResearch(topic){
   }catch(e){}
   return `<b>Sorry, I don't have "${topic}" in my notes yet.</b><br><br>Try asking like:<br>• What is GDP?<br>• What is opportunity cost?<br>• Find mean of 2,4,6,8,10<br>• Regression X 1,2,3,4 Y 2,4,5,8<br><br>Tell me the topic + any numbers and I will solve it step-by-step.`;
 }
-
 const KB = {
   "quantitative analysis":"<b>Quantitative Analysis in Economics</b><br>Quantitative analysis means using <b>numbers, data and mathematical models</b> to measure and explain economic behaviour.<br><br><b>What it does:</b><br>1. Collects data (e.g. prices, income, GDP)<br>2. Uses maths/statistics (regression, correlation, optimisation)<br>3. Tests theories and predicts outcomes<br><br><b>Example:</b> A researcher collects price and quantity data and uses regression: <b>Qd = 100 - 2P</b><br>If P = 10, then Qd = 100 - 20 = <b>80 units</b>.<br><br><b>Common tools:</b> Regression, Correlation, Linear Programming, Hypothesis Testing, Time Series.",
   "quantitative":"<b>Quantitative Analysis in Economics</b><br>Quantitative analysis means using <b>numbers, data and mathematical models</b> to measure and explain economic behaviour.<br><br><b>Example:</b> Using regression Qd = 100 - 2P to predict demand. If P=10, Qd = <b>80</b>.",
@@ -212,17 +210,14 @@ const KB = {
   "marginal":"<b>Marginal = Extra one unit.</b><br>Marginal Cost = Cost of producing 1 more unit. Marginal Utility = Satisfaction from 1 more unit.",
   "equilibrium":"<b>Equilibrium = Where Demand = Supply.</b><br>No surplus, no shortage. Price stops changing."
 };
-
 function aiBrain(q){
   let o=q.toLowerCase();
-  // Stats calculator - must run first
   if(o.includes('mean')||o.includes('variance')||o.includes('std')||o.includes('median')||o.includes('mode')){ let part=q.split(/of|:/i)[1]||q; let nums=(part.match(/-?\d+(\.\d+)?/g)||[]).map(Number); if(nums.length>=2){ let n=nums.length, sum=nums.reduce((a,b)=>a+b,0), mean=sum/n; let sorted=[...nums].sort((a,b)=>a-b); let median=n%2?sorted[Math.floor(n/2)]:(sorted[n/2-1]+sorted[n/2])/2; let vari=nums.reduce((s,v)=>s+(v-mean)**2,0)/n; let sd=Math.sqrt(vari); return `<b>Statistics [${nums.join(', ')}]</b><br>Mean = <b>${mean.toFixed(2)}</b><br>Median = <b>${median}</b><br>Variance = <b>${vari.toFixed(2)}</b><br>Std Dev = <b>${sd.toFixed(2)}</b>`; } }
   if(o.includes('regression')||(o.includes('ols')&&o.includes('x'))){ let m=q.match(/x\s*([\d,\s]+)\s*y\s*([\d,\s]+)/i); let xs=[1,2,3,4], ys=[2,4,5,8]; if(m){ xs=m[1].split(',').map(Number); ys=m[2].split(',').map(Number); } if(xs.length>=3){ let n=xs.length, mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n; let num=0, den=0; for(let i=0;i<n;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; } let b=num/den, a=my-b*mx; return `<b>OLS: Y = ${a.toFixed(3)} + ${b.toFixed(3)}X</b><br>Interpretation: 1 unit ↑ X → Y ↑ ${b.toFixed(3)}`; } }
   if(o.includes('elasticity')){ let nums=q.match(/\d+(\.\d+)?/g); if(nums&&nums.length>=2){ let e=+nums[1]/+nums[0]; return `<b>PED = ${nums[1]}% / ${nums[0]}% = ${e.toFixed(2)}</b><br>${e>1?'ELASTIC':'INELASTIC'}`; } }
   if(o.includes('break')){ let nums=q.match(/\d+/g); if(nums&&nums.length>=3){ let be=+nums[0]/(+nums[1]-+nums[2]); return `<b>Break-even = ${Math.ceil(be)} units</b>`; } }
   if(o.includes('inflation') && q.match(/\d+/g)?.length>=2){ let nums=q.match(/\d+(\.\d+)?/g); let inf=(+nums[1]-+nums[0])/+nums[0]*100; return `<b>Inflation = ${inf.toFixed(2)}%</b>`; }
   if(o.includes('x^2')||o.includes('x²')){ let l=o.replace(/\s/g,''); let m=l.match(/(-?\d*)x\^2([+-]\d*)x([+-]\d+)=0/)||l.match(/(-?\d*)x²([+-]\d*)x([+-]\d+)=0/); if(m){ let a=m[1]===''||m[1]==='-'?(m[1]==='-'?-1:1):parseInt(m[1]); let b=parseInt(m[2]); let c=parseInt(m[3]); let D=b*b-4*a*c; if(D<0) return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D} → No real roots`; let sq=Math.sqrt(D); return `<b>${a}x²+${b}x+${c}=0</b><br>D=${D}, x1=<b>${((-b+sq)/(2*a)).toFixed(2)}</b>, x2=<b>${((-b-sq)/(2*a)).toFixed(2)}</b>`; } }
-  // KB - longest match first so "quantitative analysis" beats "quantitative"
   let keys = Object.keys(KB).sort((a,b)=>b.length-a.length);
   for(let key of keys){ if(o.includes(key)) return KB[key]; }
   if(o.includes('fiscal')) return KB["fiscal policy"];
@@ -232,9 +227,21 @@ function aiBrain(q){
   if(o.includes('integral')||o.includes('integrat')) return `<b>∫ x² dx = x³/3 + C</b>`;
   if(o.includes('percent')||o.includes('%')){ let m=q.match(/(\d+)%\s*of\s*(\d+)/i); if(m) return `<b>${m[1]}% of ${m[2]} = ${+m[2]*+m[1]/100}</b>`; }
   let mm=q.match(/[\d\+\-\*\/\.\(\)\^\s]+/); if(mm&&mm[0].trim().length>2){ try{ let r=Function(`return ${mm[0].replace(/\^/g,'**')}`)(); if(!isNaN(r)) return `= <b>${r}</b>`; }catch(e){} }
-  // FIXED: Return null, NOT fake template. Let webResearch handle it.
   return null;
 }
+// --- ADDED: OFFLINE / PWA ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+function updateOfflineStatus(){
+  let s = document.getElementById('status');
+  if(!navigator.onLine && s) s.innerText = '📴 Offline Mode - Calculator + Saved AI still work';
+}
+window.addEventListener('online', ()=>{ let s=document.getElementById('status'); if(s) s.innerText=''; });
+window.addEventListener('offline', updateOfflineStatus);
+updateOfflineStatus();
 update();
 </script>
 </body>
