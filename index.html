@@ -121,9 +121,29 @@ async function sendQuestion(){
  const subject=document.getElementById("subject").value,mode=document.getElementById("mode").value;
  try{
   const payload={question:fullQ,subject,mode,attachment:attachedContent};
-  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const data=await response.json();if(!response.ok)throw Error(data.error||"AI request failed");
-  addMessage(data.answer||"No answer was returned.","assistant");
+ 
+const response = await fetch(
+  "https://economics-ai-solver.orwadenzel.workers.dev/",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  }
+);
+
+const data = await response.json();
+
+if (!response.ok) {
+  throw new Error(data.error || "AI request failed");
+}
+
+addMessage(
+  data.answer || "No answer was returned.",
+  "assistant"
+);
+
  }catch(e){addMessage("I couldn't reach the AI service.\n\n"+e.message+"\n\nCheck that your Worker is deployed and connected to this website. The AI service needs internet access.","assistant")}
  finally{attachedContent=null;attachedName="";document.getElementById("attachment").textContent="";document.getElementById("fileInput").value="";btn.disabled=false;setStatus("")}
 }
