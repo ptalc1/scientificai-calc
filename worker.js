@@ -1,4 +1,5 @@
 // Economics AI Solver - Updated Worker
+
 const SYSTEM_PROMPT = `
 You are an expert university-level Economics, Econometrics and Quantitative Methods tutor.
 
@@ -21,6 +22,16 @@ TEACHING INSTRUCTIONS:
 - Use tables where appropriate.
 - Structure answers for university examinations.
 - Never invent missing figures or sources.
+- If an uploaded image contains a question, read it carefully.
+- If text is unclear, identify the unclear part instead of guessing.
+- If multiple questions are uploaded, number and solve them separately.
+
+IMAGE AND DOCUMENT INSTRUCTIONS:
+- Analyse uploaded images using visual understanding.
+- Read mathematical equations, tables, graphs and diagrams.
+- Extract relevant information from uploaded documents.
+- Explain diagrams and graphs in words where necessary.
+- Do not invent information that is not visible in the upload.
 
 ECONOMETRICS:
 Cover regression, OLS, hypothesis testing, t-tests, z-tests,
@@ -79,6 +90,18 @@ function jsonResponse(data, status, origin) {
   });
 }
 
+function corsResponse(origin) {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Vary": "Origin"
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
     const allowedOrigin =
@@ -99,15 +122,7 @@ export default {
     }
 
     if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": allowedOrigin,
-          "Access-Control-Allow-Methods": "POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization",
-          "Vary": "Origin"
-        }
-      });
+      return corsResponse(allowedOrigin);
     }
 
     if (request.method !== "POST") {
@@ -133,7 +148,7 @@ export default {
         ? body.messages
         : [];
 
-      // Support the existing website payload.
+      // Build the user's message from the website form.
       if (messages.length === 0 && body.question) {
         let question = String(body.question);
 
@@ -148,21 +163,77 @@ export default {
             "\n\nAnswer style: " + String(body.mode);
         }
 
-        if (body.attachment) {
-          question +=
-            "\n\nAttached material:\n" +
-            String(body.attachment);
+        const content = [];
+
+        const attachment = body.attachment;
+
+        if (attachment && attachment.type === "text") {
+          const extractedText = String(
+            attachment.text || ""
+          ).slice(0, 45000);
+
+          if (extractedText) {
+            question +=
+              "\n\nUploaded document content:\n" +
+              extractedText;
+          }
+        }
+
+        if (attachment && attachment.type === "image") {
+          const imageData = attachment.data;
+
+          if (
+            typeof imageData !== "string" ||
+            !/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(imageData)
+          ) {
+            return jsonResponse(
+              { error: "Invalid image attachment. Upload a PNG, JPG, WEBP or GIF image." },
+              400,
+              allowedOrigin
+            );
+          }
+
+          if (imageData.length > 8 * 1024 * 1024) {
+            return jsonResponse(
+              { error: "Image is too large. Please upload an image smaller than approximately 6 MB." },
+              413,
+              allowedOrigin
+            );
+          }
+
+          content.push({
+            type: "text",
+            text: question +
+              "\n\nPlease carefully examine the attached image and solve the questions shown."
+          });
+
+          content.push({
+            type: "image_url",
+            image_url: {
+              url: imageData
+            }
+          });
+        }
+
+        if (content.length === 0) {
+          content.push({
+            type: "text",
+            text: question
+          });
         }
 
         messages = [
           {
             role: "user",
-            content: question
+            content:
+              content.length === 1
+                ? content[0].text
+                : content
           }
         ];
       }
 
-      // Validate messages.
+      // Validate conversation messages.
       messages = messages
         .filter(message =>
           message &&
@@ -176,7 +247,7 @@ export default {
 
       if (messages.length === 0) {
         return jsonResponse(
-          { error: "Please provide a question." },
+          { error: "Please enter a question." },
           400,
           allowedOrigin
         );
@@ -185,6 +256,7 @@ export default {
       const model =
         env.AI_MODEL || "openai/gpt-4o-mini";
 
+      // Send the question and any image to OpenRouter.
       const aiResponse = await fetch(
         "https://openrouter.ai/api/v1/chat/completions",
         {
