@@ -1,0 +1,10 @@
+{
+  "name": "economics-ai-solver",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-10",
+  "vars": {
+    "AI_MODEL": "openai/gpt-4o-mini",
+    "ALLOWED_ORIGIN": "https://ptalc1.github.io",
+    "SITE_URL": "https://ptalc1.github.io/scientificai-calc/"
+  }
+}
